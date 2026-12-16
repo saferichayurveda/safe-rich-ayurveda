@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "sr",
+  "main": "./worker.js",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "safe-rich-referral",
+      "database_id": "9523b9a0-f24e-46a5-8e9c-00de9963ce81"
+    }
+  ]
+}
