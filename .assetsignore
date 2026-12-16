@@ -1,5 +1,6 @@
 # Keep server-side code and deployment configuration out of public assets
 /functions/
+/api/
 worker.js
 wrangler.jsonc
 schema.sql
