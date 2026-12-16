@@ -1,0 +1,7 @@
+# Keep server-side code and deployment configuration out of public assets
+/functions/
+worker.js
+wrangler.jsonc
+schema.sql
+.assetsignore
+.cloudflare-sync
