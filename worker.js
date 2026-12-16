@@ -1,6 +1,6 @@
-import { onRequestPost as registerReferral } from "./functions/api/referral/register.js";
-import { onRequestGet as getReferralStats } from "./functions/api/referral/stats.js";
-import { onRequestPost as recordReferralOrder } from "./functions/api/referral/order.js";
+import { onRequestPost as registerReferral } from "./api/referral/register.js";
+import { onRequestGet as getReferralStats } from "./api/referral/stats.js";
+import { onRequestPost as recordReferralOrder } from "./api/referral/order.js";
 
 const jsonMethodNotAllowed = () =>
   Response.json({ success: false, error: "Method not allowed" }, { status: 405 });
