@@ -1,0 +1,22 @@
+import {json,createSession,validSession,cookie,sameOrigin} from "./_auth.js";
+const clean=(v,n=300)=>String(v??"").trim().slice(0,n);
+async function ready(env){await env.DB.prepare("CREATE TABLE IF NOT EXISTS sales_leads (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,mobile TEXT NOT NULL,city TEXT NOT NULL,product TEXT NOT NULL,source TEXT NOT NULL DEFAULT 'website',interest TEXT NOT NULL DEFAULT 'interested',readiness TEXT NOT NULL DEFAULT 'unknown',consent INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'new',notes TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT (datetime('now')),updated_at TEXT NOT NULL DEFAULT (datetime('now')))").run()}
+export async function handleAdmin(request,env){
+ const path=new URL(request.url).pathname;
+ if(path==="/api/sales/admin/login"){
+  if(request.method!=="POST")return json({success:false,error:"Method not allowed"},405,{Allow:"POST"});
+  if(!sameOrigin(request))return json({success:false,error:"Invalid origin"},403);
+  if(!env.ADMIN_PASSWORD||!env.SESSION_SECRET)return json({success:false,error:"Cloudflare secrets configured नहीं हैं।"},503);
+  try{const b=await request.json();const supplied=String(b.password||"");const a=new TextEncoder().encode(supplied),z=new TextEncoder().encode(env.ADMIN_PASSWORD);let diff=a.length^z.length;for(let i=0;i<Math.max(a.length,z.length);i++)diff|=(a[i%Math.max(1,a.length)]||0)^(z[i%Math.max(1,z.length)]||0);if(diff)return json({success:false,error:"Password सही नहीं है।"},401);const token=await createSession(env);return json({success:true},{200:{},headers:{}} ,{ "Set-Cookie":cookie(token,28800)})}catch{return json({success:false,error:"Login असफल रहा।"},500)}
+ }
+ if(path==="/api/sales/admin/logout"){return json({success:true},200,{"Set-Cookie":cookie("",0)})}
+ if(!await validSession(request,env))return json({success:false,error:"Admin login आवश्यक है।"},401);
+ if(path==="/api/sales/admin/leads"&&request.method==="GET"){await ready(env);const rows=await env.DB.prepare("SELECT id,name,mobile,city,product,source,interest,readiness,consent,status,notes,created_at,updated_at FROM sales_leads ORDER BY id DESC LIMIT 500").all();return json({success:true,leads:rows.results||[]})}
+ if(path==="/api/sales/admin/leads"&&request.method==="PATCH"){
+  if(!sameOrigin(request))return json({success:false,error:"Invalid origin"},403);
+  const b=await request.json(),id=Number(b.id),status=clean(b.status,30),readiness=clean(b.readiness,30),notes=clean(b.notes,1000);
+  if(!Number.isInteger(id)||id<1||!["new","contacted","interested","follow_up","ordered","closed","not_interested"].includes(status)||!["unknown","low","medium","high"].includes(readiness))return json({success:false,error:"Invalid lead update"},400);
+  await ready(env);await env.DB.prepare("UPDATE sales_leads SET status=?,readiness=?,notes=?,updated_at=datetime('now') WHERE id=?").bind(status,readiness,notes,id).run();return json({success:true});
+ }
+ return json({success:false,error:"Not found"},404)
+}
