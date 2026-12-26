@@ -7,7 +7,7 @@ export async function handleAdmin(request,env){
   if(request.method!=="POST")return json({success:false,error:"Method not allowed"},405,{Allow:"POST"});
   if(!sameOrigin(request))return json({success:false,error:"Invalid origin"},403);
   if(!env.ADMIN_PASSWORD||!env.SESSION_SECRET)return json({success:false,error:"Cloudflare secrets configured नहीं हैं।"},503);
-  try{const b=await request.json();const supplied=String(b.password||"");const a=new TextEncoder().encode(supplied),z=new TextEncoder().encode(env.ADMIN_PASSWORD);let diff=a.length^z.length;for(let i=0;i<Math.max(a.length,z.length);i++)diff|=(a[i%Math.max(1,a.length)]||0)^(z[i%Math.max(1,z.length)]||0);if(diff)return json({success:false,error:"Password सही नहीं है।"},401);const token=await createSession(env);return json({success:true},{200:{},headers:{}} ,{ "Set-Cookie":cookie(token,28800)})}catch{return json({success:false,error:"Login असफल रहा।"},500)}
+  try{const b=await request.json();const supplied=String(b.password||"");const a=new TextEncoder().encode(supplied),z=new TextEncoder().encode(env.ADMIN_PASSWORD);let diff=a.length^z.length;for(let i=0;i<Math.max(a.length,z.length);i++)diff|=(a[i%Math.max(1,a.length)]||0)^(z[i%Math.max(1,z.length)]||0);if(diff)return json({success:false,error:"Password सही नहीं है।"},401);const token=await createSession(env);return json({success:true},200,{ "Set-Cookie":cookie(token,28800)})}catch{return json({success:false,error:"Login असफल रहा।"},500)}
  }
  if(path==="/api/sales/admin/logout"){return json({success:true},200,{"Set-Cookie":cookie("",0)})}
  if(!await validSession(request,env))return json({success:false,error:"Admin login आवश्यक है।"},401);
