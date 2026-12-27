@@ -36,9 +36,9 @@
   const host = document.createElement("section");
   host.id = "sra-guide";
   host.innerHTML = `
-    <div class="sg-head">🌿 Safe Rich Ayurveda — Guided Enquiry Assistant</div>
+    <div class="sg-head">🌿 Safe Rich Ayurveda — Product & Sales Assistant</div>
     <div class="sg-body">
-      <div class="sg-bubble">नमस्ते! अपनी जरूरत या product से जुड़ा सवाल नीचे लिखें। मैं Safe Rich के उपलब्ध catalogue के आधार पर product की जानकारी, कीमत और विकल्पों की तुलना समझाने में मदद करूँगा।</div>
+      <div class="sg-bubble">नमस्ते! 🌿 Safe Rich Ayurveda में आपका स्वागत है। अपनी जरूरत या product का नाम लिखें। मैं हमारे 14 उपलब्ध products की catalogue जानकारी, ingredients, pack size और कीमत सरल भाषा में समझाऊँगा। पसंद आने पर WhatsApp पर उपलब्धता और ऑर्डर की पुष्टि भी कर सकते हैं।</div>
       <label class="sg-label" for="sg-help">आपकी जरूरत</label>
       <select id="sg-help">
         <option value="">सहायता चुनें</option>
@@ -155,11 +155,11 @@
     } else if (matched.length) {
       const p = catalogue[matched[0].i];
       const saving = Math.max(0, p[2] - p[3]);
-      const isFatLoss = p[0] === "SR Fat Loss Powder";
-      const pitch = isFatLoss
-        ? "🌿 वजन प्रबंधन के लिए आपने SR Fat Loss Powder के बारे में पूछा है।\n\n**Product details**\n• Pack: " + p[1] + "\n• MRP: ₹" + p[2].toLocaleString("en-IN") + "\n• Catalogue price (DP): ₹" + p[3].toLocaleString("en-IN") + "\n• Catalogue ingredients: आंवला, पीपल, बहेड़ा, हरड़, सौंफ, सोंठ, गिलोय और चव्य।\n\nयह catalogue में weight-management और digestion से संबंधित product के रूप में दिया गया है। इससे वजन घटने का निश्चित परिणाम या समय बताना संभव नहीं है।\n\n**क्या आप pack/उपलब्धता की पुष्टि करके ऑर्डर की प्रक्रिया जानना चाहेंगे?** नीचे कॉल या WhatsApp बटन से हमारी टीम से बात करें।"
-        : "🌿 **आपके सवाल से संबंधित product**\n\n" + describe(p) + "\n\n**क्या आप इसकी उपलब्धता और ऑर्डर की प्रक्रिया जानना चाहेंगे?** नीचे कॉल या WhatsApp बटन से हमारी टीम से बात करें."
-      reply.textContent = pitch + "\n\n" + disclaimer;
+      const saving = Math.max(0, p[2] - p[3]);
+      const pitch = "🌿 Safe Rich Ayurveda में आपकी रुचि के लिए धन्यवाद!\\n\\nआपके सवाल से संबंधित product: " + p[0] + "\\n\\n📦 पैक: " + p[1] + "\\n🏷️ MRP: ₹" + p[2].toLocaleString("en-IN") + "\\n✨ Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + (saving > 0 ? "\\n💚 MRP से बचत: ₹" + saving.toLocaleString("en-IN") : "") + "\\n\\n🌿 Catalogue में product की जानकारी: " + p[4] + "\\n\\nमुख्य उपलब्ध ingredients: " + p[5] + "\\n\\nहमारी कोशिश है कि आप खरीदने से पहले product की पूरी जानकारी समझें। यदि यह product आपकी रुचि का है, तो हमारी टीम से current stock, delivery और order की पुष्टि कर सकते हैं।\\n\\nक्या आप इस product का order करना चाहेंगे या पहले कोई सवाल पूछना चाहेंगे?\\n\\n📲 नीचे WhatsApp बटन दबाएँ—आपके चुने हुए product का नाम और catalogue price संदेश में पहले से जुड़ जाएगा।";
+      reply.textContent = pitch + "\\n\\n" + disclaimer;
+      const waMessage = "Namaste Safe Rich Ayurveda, mujhe " + p[0] + " (Pack: " + p[1] + ", catalogue DP: Rs " + p[3] + ") ke baare mein aur current availability, delivery aur order ki jankari chahiye.";
+      host.querySelector("#sg-contact-actions .sg-whatsapp").href = "https://wa.me/919956303252?text=" + encodeURIComponent(waMessage);
     } else {
       const suggestions = needTopics.filter(topic => topic.keys.some(key => q.includes(key))).map(topic => topic.i);
       const unique = [...new Set(suggestions)];
