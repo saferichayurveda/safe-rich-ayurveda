@@ -191,6 +191,33 @@
     }
     reply.textContent += "\n\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
   });
+  // Optional generative-AI layer: keep the existing catalogue assistant as a fallback.
+  host.addEventListener("click", async (event) => {
+    const trigger = event.target.closest("#sg-draft-reply");
+    if (!trigger) return;
+    const question = host.querySelector("#sg-question").value.trim();
+    if (!question) return;
+    const reply = host.querySelector("#sg-reply");
+    const selected = catalogue[Number(product.value)];
+    const message = selected ? question + "\\nSelected catalogue product: " + selected[0] : question;
+    trigger.disabled = true;
+    try {
+      const response = await fetch("/api/ai-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+      const data = await response.json();
+      if (response.ok && data.success && typeof data.answer === "string") {
+        reply.textContent = data.answer + "\\n\\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
+      }
+      // If AI is unavailable, retain the deterministic catalogue reply already shown above.
+    } catch (error) {
+      console.warn("AI assistant unavailable; using catalogue fallback.");
+    } finally {
+      trigger.disabled = false;
+    }
+  });
   syncHelpFields();
   product.addEventListener("change", () => {
     const p = catalogue[Number(product.value)];
