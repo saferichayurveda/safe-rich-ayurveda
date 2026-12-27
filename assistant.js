@@ -49,6 +49,8 @@
         <label class="sg-label" for="sg-question">अपना सवाल या समस्या लिखें</label>
         <textarea id="sg-question" maxlength="1200" rows="4" placeholder="उदाहरण: मुझे अक्सर थकान रहती है। मुझे क्या सावधानी रखनी चाहिए?"></textarea>
         <p class="sg-note">कृपया निजी medical reports या अत्यधिक संवेदनशील जानकारी यहाँ न लिखें।</p>
+        <button class="sg-btn" id="sg-draft-reply" type="button">सुरक्षित प्रारंभिक जवाब देखें</button>
+        <div id="sg-reply" class="sg-bubble" style="display:none;margin-top:10px" role="status" aria-live="polite"></div>
       </div>
       <div id="sg-product-wrap">
         <label class="sg-label" for="sg-product">जिस product के बारे में जानना चाहते हैं</label>
@@ -83,6 +85,17 @@
     }
   };
   help.addEventListener("change", syncHelpFields);
+  host.querySelector("#sg-draft-reply").addEventListener("click", () => {
+    const question = host.querySelector("#sg-question").value.trim();
+    const reply = host.querySelector("#sg-reply");
+    if (!question) {
+      reply.style.display = "block";
+      reply.textContent = "कृपया पहले अपना सवाल लिखें।";
+      return;
+    }
+    reply.style.display = "block";
+    reply.textContent = "नमस्ते। आपकी बात समझ में आई। थकान के कई कारण हो सकते हैं, जैसे नींद की कमी, तनाव, खानपान या कोई स्वास्थ्य समस्या। केवल इस जानकारी के आधार पर कारण बताना या कोई Safe Rich Ayurveda product/दवा सुझाना सुरक्षित नहीं होगा। यदि थकान लगातार बनी रहती है, बढ़ रही है या रोजमर्रा के काम प्रभावित कर रही है, तो योग्य डॉक्टर से जाँच और सलाह लें। अचानक बहुत कमजोरी, सीने में दर्द, साँस लेने में परेशानी, बेहोशी या गंभीर लक्षण हों तो तुरंत चिकित्सा सहायता लें। किसी prescribed दवा को स्वयं बंद या बदलें नहीं।";
+  });
   syncHelpFields();
   product.addEventListener("change", () => {
     const p = catalogue[Number(product.value)];
