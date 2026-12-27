@@ -130,21 +130,32 @@
     const compareIntent = /(compare|comparison|तुलना|फर्क|difference|कौन बेहतर)/i.test(question);
     const disclaimer = "महत्वपूर्ण: यह केवल Safe Rich Ayurveda seller catalogue की जानकारी है, स्वतंत्र clinical प्रमाण, diagnosis या इलाज/रोग-मुक्ति की गारंटी नहीं। केवल इन keywords के आधार पर product को आपके लिए उपयुक्त नहीं माना जा सकता। अपनी स्वास्थ्य स्थिति, उम्र और चल रही दवाओं के अनुसार qualified doctor/registered dietitian से सलाह लें। prescribed दवा बंद या बदलें नहीं और dosage का अनुमान न लगाएँ।";
     const describe = (p) => p[0] + " — Pack: " + p[1] + " | MRP: ₹" + p[2].toLocaleString("en-IN") + " | DP: ₹" + p[3].toLocaleString("en-IN") + ". " + p[4] + " घटक: " + p[5];
-    if (compareIntent && matched.length > 1) {
-      reply.textContent = "आपने तुलना पूछी है। नीचे catalogue के अनुसार जानकारी है:\\n" + matched.map(t => describe(catalogue[t.i])).join("\\n\\n") + "\\n\\n" + disclaimer;
+    if (compareIntent) {
+      const namedProducts = catalogue.map((p,i) => ({i,p})).filter(({p}) => {
+        const name = p[0].toLowerCase();
+        const shortName = name.replace(/^sr\s+/,"");
+        return q.includes(name) || q.includes(shortName);
+      });
+      const compareItems = namedProducts.length > 1 ? namedProducts.map(x => x.i) : matched.map(x => x.i);
+      const uniqueCompare = [...new Set(compareItems)];
+      if (uniqueCompare.length > 1) {
+        reply.textContent = "आपने तुलना पूछी है। नीचे दोनों products की catalogue जानकारी है:\n\n" + uniqueCompare.map(i => describe(catalogue[i])).join("\n\n") + "\n\n" + disclaimer;
+      } else {
+        reply.textContent = "तुलना करने के लिए कृपया दोनों product के पूरे नाम लिखें, जैसे SR Fat Loss Powder और SR Sugercare Powder।\n\n" + disclaimer;
+      }
     } else if (matched.length) {
       const p = catalogue[matched[0].i];
-      reply.textContent = "नमस्ते। आपके सवाल से संबंधित catalogue में यह product मिला:\\n" + describe(p) + "\\n\\n" + disclaimer;
+      reply.textContent = "नमस्ते। आपके सवाल से संबंधित catalogue में यह product मिला:\n" + describe(p) + "\n\n" + disclaimer;
     } else {
       const suggestions = needTopics.filter(topic => topic.keys.some(key => q.includes(key))).map(topic => topic.i);
       const unique = [...new Set(suggestions)];
       if (unique.length) {
-        reply.textContent = "आपके लिखे विषय से catalogue में ये product descriptions संबंधित दिखाई देते हैं (यह चिकित्सा सलाह या व्यक्तिगत recommendation नहीं है):\\n" + unique.map(i => describe(catalogue[i])).join("\\n\\n") + "\\n\\n" + disclaimer;
+        reply.textContent = "आपके लिखे विषय से catalogue में ये product descriptions संबंधित दिखाई देते हैं (यह चिकित्सा सलाह या व्यक्तिगत recommendation नहीं है):\n\n" + unique.map(i => describe(catalogue[i])).join("\n\n") + "\n\n" + disclaimer;
       } else {
         const fatigueQuestion = /(थकान|कमजोरी|कमज़ोरी|fatigue|tired|thakan|kamzori|weakness)/i.test(question);
         reply.textContent = fatigueQuestion
-          ? "थकान या कमजोरी के कई कारण हो सकते हैं, जैसे नींद, तनाव, खानपान या कोई स्वास्थ्य समस्या। catalogue में SR Multiberries Juice, SR Fightone Juice और SR Bodyboost Juice के सामान्य wellness/energy संबंधी विवरण हैं, लेकिन इससे यह साबित नहीं होता कि वे आपकी थकान का इलाज करेंगे। लगातार या गंभीर समस्या में डॉक्टर से जाँच कराएँ।\\n\\n" + unique.map(i => describe(catalogue[i])).join("\\n\\n") + "\\n\\n" + disclaimer
-          : "मैं Safe Rich के सभी 14 products के catalogue विवरण, pack size, MRP, DP और उपलब्ध ingredients बता सकता हूँ। कृपया product का नाम या अपनी जरूरत के बारे में थोड़ा स्पष्ट लिखें—जैसे वजन प्रबंधन, digestion, energy, joint care या product comparison। स्वास्थ्य समस्या के आधार पर किसी product को इलाज बताना सुरक्षित नहीं है।\\n\\n" + disclaimer;
+          ? "थकान या कमजोरी के कई कारण हो सकते हैं, जैसे नींद, तनाव, खानपान या कोई स्वास्थ्य समस्या। catalogue में SR Multiberries Juice, SR Fightone Juice और SR Bodyboost Juice के सामान्य wellness/energy संबंधी विवरण हैं, लेकिन इससे यह साबित नहीं होता कि वे आपकी थकान का इलाज करेंगे। लगातार या गंभीर समस्या में डॉक्टर से जाँच कराएँ।\n\n" + disclaimer
+          : "मैं Safe Rich के सभी 14 products के catalogue विवरण, pack size, MRP, DP और उपलब्ध ingredients बता सकता हूँ। कृपया product का नाम या अपनी जरूरत के बारे में थोड़ा स्पष्ट लिखें—जैसे वजन प्रबंधन, digestion, energy, joint care या product comparison। स्वास्थ्य समस्या के आधार पर किसी product को इलाज बताना सुरक्षित नहीं है।\n\n" + disclaimer;
       }
     }
   });
