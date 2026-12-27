@@ -27,6 +27,9 @@
   #sra-guide .sg-btn{border:0;border-radius:10px;background:#08733f;color:#fff;padding:12px 16px;font-weight:800;cursor:pointer;margin-top:12px}
   #sra-guide .sg-note{font-size:12px;color:#596861;line-height:1.55}
   #sra-guide .sg-success{color:#08733f;font-weight:800}
+  #sra-guide .sg-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  #sra-guide .sg-action-link{display:inline-block;text-decoration:none;background:#08733f;color:#fff;border-radius:10px;padding:11px 14px;font-weight:800}
+  #sra-guide .sg-action-link.sg-whatsapp{background:#16834a}
   @media(max-width:600px){#sra-guide .sg-grid{grid-template-columns:1fr}}
   `;
   document.head.appendChild(style);
@@ -35,7 +38,7 @@
   host.innerHTML = `
     <div class="sg-head">🌿 Safe Rich Ayurveda — Guided Enquiry Assistant</div>
     <div class="sg-body">
-      <div class="sg-bubble">नमस्ते! मैं आपको उपलब्ध product catalogue, pack size और कीमत समझने तथा enquiry भेजने में मदद कर सकता हूँ। पहले बताइए, आपको किस तरह की सहायता चाहिए?</div>
+      <div class="sg-bubble">नमस्ते! अपनी जरूरत या product से जुड़ा सवाल नीचे लिखें। मैं Safe Rich के उपलब्ध catalogue के आधार पर product की जानकारी, कीमत और विकल्पों की तुलना समझाने में मदद करूँगा।</div>
       <label class="sg-label" for="sg-help">आपकी जरूरत</label>
       <select id="sg-help">
         <option value="">सहायता चुनें</option>
@@ -44,13 +47,17 @@
         <option value="Talk to team">कंपनी की टीम से बात करनी है</option>
         <option value="Health concern">स्वास्थ्य संबंधी सवाल है</option>
       </select>
-      <div id="sg-health" class="sg-bubble" style="display:none;margin-top:12px">स्वास्थ्य संबंधी समस्या का निदान या इलाज बताना इस assistant का काम नहीं है। किसी product को दवा या इलाज का विकल्प न मानें। कृपया योग्य डॉक्टर/स्वास्थ्य विशेषज्ञ से सलाह लें। गंभीर या अचानक लक्षण हों तो तुरंत चिकित्सा सहायता लें।</div>
-      <div id="sg-question-wrap" style="display:none">
-        <label class="sg-label" for="sg-question">अपना सवाल या समस्या लिखें</label>
-        <textarea id="sg-question" maxlength="1200" rows="4" placeholder="उदाहरण: मुझे अक्सर थकान रहती है। मुझे क्या सावधानी रखनी चाहिए?"></textarea>
-        <p class="sg-note">कृपया निजी medical reports या अत्यधिक संवेदनशील जानकारी यहाँ न लिखें।</p>
-        <button class="sg-btn" id="sg-draft-reply" type="button">सुरक्षित प्रारंभिक जवाब देखें</button>
+      <div id="sg-health" class="sg-bubble" style="display:none;margin-top:12px">स्वास्थ्य संबंधी सवालों पर यह assistant सामान्य जानकारी और catalogue विवरण दे सकता है, लेकिन बीमारी का निदान या इलाज नहीं। किसी product को prescribed दवा का विकल्प न मानें। गंभीर या अचानक लक्षण हों तो तुरंत चिकित्सा सहायता लें।</div>
+      <div id="sg-question-wrap">
+        <label class="sg-label" for="sg-question">अपना सवाल या जरूरत लिखें</label>
+        <textarea id="sg-question" maxlength="1200" rows="4" placeholder="उदाहरण: वजन प्रबंधन के लिए कौन-सा product catalogue में है? उसकी कीमत और जानकारी बताइए।"></textarea>
+        <p class="sg-note">आप product का नाम, अपनी जरूरत या दो products की तुलना पूछ सकते हैं। कृपया निजी medical reports यहाँ न लिखें।</p>
+        <button class="sg-btn" id="sg-draft-reply" type="button">जवाब और product जानकारी देखें</button>
         <div id="sg-reply" class="sg-bubble" style="display:none;margin-top:10px" role="status" aria-live="polite"></div>
+        <div id="sg-contact-actions" class="sg-actions" style="display:none">
+          <a class="sg-action-link" href="tel:+919956303252">📞 9956303252 पर कॉल करें</a>
+          <a class="sg-action-link sg-whatsapp" href="https://wa.me/919956303252?text=Namaste%2C%20mujhe%20Safe%20Rich%20Ayurveda%20products%20ki%20jankari%20aur%20order%20mein%20madad%20chahiye." target="_blank" rel="noopener">WhatsApp पर पूछें / ऑर्डर करें</a>
+        </div>
       </div>
       <div id="sg-product-wrap">
         <label class="sg-label" for="sg-product">जिस product के बारे में जानना चाहते हैं</label>
@@ -78,7 +85,7 @@
     const health = help.value === "Health concern";
     const needsProduct = help.value === "Product information" || help.value === "Order assistance";
     host.querySelector("#sg-health").style.display = health ? "block" : "none";
-    host.querySelector("#sg-question-wrap").style.display = health ? "block" : "none";
+    host.querySelector("#sg-question-wrap").style.display = "block";
     host.querySelector("#sg-product-wrap").style.display = needsProduct ? "block" : "none";
     if (!needsProduct) {
       product.value = "";
@@ -95,6 +102,7 @@
       return;
     }
     reply.style.display = "block";
+    host.querySelector("#sg-contact-actions").style.display = "flex";
     const q = question.toLowerCase();
     const productTopics = [
       {i:4, keys:["fat loss","fatloss","weight loss","weight management","वजन कम","वजन घट","मोटापा","fat loss powder","vajan","wajan","kam karna","weight kam","pet ki charbi","belly fat"]},
@@ -165,7 +173,7 @@
         }
       }
     }
-    reply.textContent += "\n\nअधिक जानकारी, product की पूरी जानकारी और order के लिए 9956303252 पर call कर सकते हैं।";
+    reply.textContent += "\n\nयदि catalogue की जानकारी के बाद आप खरीदना चाहें, तो कीमत/उपलब्धता की पुष्टि और order में सहायता के लिए नीचे कॉल या WhatsApp बटन दबाएँ। कोई order आपकी स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
   });
   syncHelpFields();
   product.addEventListener("change", () => {
