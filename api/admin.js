@@ -1,4 +1,5 @@
 import {json,createSession,validSession,cookie,sameOrigin} from "./_auth.js";
+import {scoreLead} from "./lead-score.js";
 const clean=(v,n=300)=>String(v??"").trim().slice(0,n);
 async function ready(env){await env.DB.prepare("CREATE TABLE IF NOT EXISTS sales_leads (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,mobile TEXT NOT NULL,city TEXT NOT NULL,product TEXT NOT NULL,source TEXT NOT NULL DEFAULT 'website',interest TEXT NOT NULL DEFAULT 'interested',readiness TEXT NOT NULL DEFAULT 'unknown',consent INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'new',notes TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT (datetime('now')),updated_at TEXT NOT NULL DEFAULT (datetime('now')))").run()}
 export async function handleAdmin(request,env){
@@ -11,7 +12,7 @@ export async function handleAdmin(request,env){
  }
  if(path==="/api/sales/admin/logout"){return json({success:true},200,{"Set-Cookie":cookie("",0)})}
  if(!await validSession(request,env))return json({success:false,error:"Admin login आवश्यक है।"},401);
- if(path==="/api/sales/admin/leads"&&request.method==="GET"){await ready(env);const rows=await env.DB.prepare("SELECT id,name,mobile,city,product,source,interest,readiness,consent,status,notes,created_at,updated_at FROM sales_leads ORDER BY id DESC LIMIT 500").all();return json({success:true,leads:rows.results||[]})}
+ if(path==="/api/sales/admin/leads"&&request.method==="GET"){await ready(env);const rows=await env.DB.prepare("SELECT id,name,mobile,city,product,source,interest,readiness,consent,status,notes,created_at,updated_at FROM sales_leads ORDER BY id DESC LIMIT 500").all();return json({success:true,leads:(rows.results||[]).map(x=>({...x,...scoreLead(x)}))})}
  if(path==="/api/sales/admin/leads"&&request.method==="PATCH"){
   if(!sameOrigin(request))return json({success:false,error:"Invalid origin"},403);
   const b=await request.json(),id=Number(b.id),status=clean(b.status,30),readiness=clean(b.readiness,30),notes=clean(b.notes,1000);
