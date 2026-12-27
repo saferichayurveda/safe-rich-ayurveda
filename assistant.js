@@ -22,7 +22,7 @@
   #sra-guide .sg-body{padding:18px}
   #sra-guide .sg-bubble{background:#eff8f1;border-radius:14px;padding:13px 15px;line-height:1.55;margin-bottom:14px}
   #sra-guide .sg-label{display:block;font-weight:700;margin:12px 0 6px}
-  #sra-guide select,#sra-guide input{width:100%;padding:12px;border:1px solid #cbd8d1;border-radius:10px;font-size:15px;background:#fff}
+  #sra-guide select,#sra-guide input,#sra-guide textarea{width:100%;padding:12px;border:1px solid #cbd8d1;border-radius:10px;font-size:15px;background:#fff;box-sizing:border-box} #sra-guide textarea{min-height:110px;resize:vertical;font-family:inherit}
   #sra-guide .sg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   #sra-guide .sg-btn{border:0;border-radius:10px;background:#08733f;color:#fff;padding:12px 16px;font-weight:800;cursor:pointer;margin-top:12px}
   #sra-guide .sg-note{font-size:12px;color:#596861;line-height:1.55}
@@ -71,7 +71,7 @@
   const help = host.querySelector("#sg-help");
   const product = host.querySelector("#sg-product");
   const detail = host.querySelector("#sg-detail");
-  help.addEventListener("change", () => {
+  const syncHelpFields = () => {
     const health = help.value === "Health concern";
     const needsProduct = help.value === "Product information" || help.value === "Order assistance";
     host.querySelector("#sg-health").style.display = health ? "block" : "none";
@@ -81,7 +81,9 @@
       product.value = "";
       detail.style.display = "none";
     }
-  });
+  };
+  help.addEventListener("change", syncHelpFields);
+  syncHelpFields();
   product.addEventListener("change", () => {
     const p = catalogue[Number(product.value)];
     if (!p) { detail.style.display = "none"; return; }
