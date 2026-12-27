@@ -96,7 +96,7 @@
     reply.style.display = "block";
     const q = question.toLowerCase();
     const productTopics = [
-      {i:4, keys:["fat loss","fatloss","weight loss","weight management","वजन कम","वजन घट","मोटापा","fat loss powder","vajan","wajan","kam karna","weight kam"]},
+      {i:4, keys:["fat loss","fatloss","weight loss","weight management","वजन कम","वजन घट","मोटापा","fat loss powder","vajan","wajan","kam karna","weight kam","pet ki charbi","belly fat"]},
       {i:0, keys:["knotout drop","knot out drop","knotout drops"]},
       {i:12, keys:["knotout capsule","knot out capsule"]},
       {i:1, keys:["multiberries","multi berries","मल्टीबेरीज"]},
@@ -111,20 +111,40 @@
       {i:11, keys:["pilescare","piles care"]},
       {i:13, keys:["bodyboost","body boost"]}
     ];
-    const matched = productTopics.find(topic => topic.keys.some(key => q.includes(key)));
-    if (matched) {
-      const p = catalogue[matched.i];
-      reply.textContent = "नमस्ते। आपके सवाल के अनुसार हमारे Safe Rich Ayurveda catalogue में " + p[0] + " उपलब्ध है।\\nपैक: " + p[1] + " | MRP: ₹" + p[2].toLocaleString("en-IN") + " | DP: ₹" + p[3].toLocaleString("en-IN") + ".\\nCatalogue में दी गई जानकारी: " + p[4] + "\\nCatalogue में बताए गए घटक: " + p[5] + "\\nहमारा सुझाव: पहले product की पूरी label/ingredients जानकारी पढ़ें और अपनी उम्र, स्वास्थ्य स्थिति, चल रही दवाओं तथा जरूरत के अनुसार qualified doctor या registered dietitian/health professional से सलाह लें। यह seller catalogue की जानकारी है, इलाज/रोग-मुक्ति या परिणाम की गारंटी नहीं। इसे prescribed treatment का विकल्प न मानें और dosage का अनुमान न लगाएँ।";
+    const needTopics = [
+      {i:4, keys:["weight","vajan","wajan","वजन","मोटापा","fat","charbi","पेट कम"]},
+      {i:10, keys:["gas","acidity","bloating","अपच","गैस","एसिडिटी","पेट फूल","digestion"]},
+      {i:9, keys:["joint","jodo","जोड़","घुटना","कमर दर्द","stiffness","body pain"]},
+      {i:5, keys:["sugar","diabetes","मधुमेह","blood glucose","blood sugar"]},
+      {i:0, keys:["cholesterol","heart","कोलेस्ट्रॉल","हृदय"]},
+      {i:12, keys:["cholesterol","heart","कोलेस्ट्रॉल","हृदय"]},
+      {i:6, keys:["liver","लीवर","यकृत"]},
+      {i:3, keys:["women","mahila","महिला","period","मासिक","सफेद पानी","white discharge"]},
+      {i:8, keys:["women","mahila","महिला","period","मासिक","irregular period"]},
+      {i:1, keys:["general wellness","general health","सामान्य स्वास्थ्य","daily wellness"]},
+      {i:2, keys:["energy","stamina","ऊर्जा","ताकत","strength"]},
+      {i:7, keys:["weakness","kamzori","कमजोरी","थकान","fatigue"]},
+      {i:13, keys:["weakness","kamzori","कमजोरी","थकान","fatigue"]}
+    ];
+    const matched = productTopics.filter(topic => topic.keys.some(key => q.includes(key)));
+    const compareIntent = /(compare|comparison|तुलना|फर्क|difference|कौन बेहतर)/i.test(question);
+    const disclaimer = "महत्वपूर्ण: यह केवल Safe Rich Ayurveda seller catalogue की जानकारी है, स्वतंत्र clinical प्रमाण, diagnosis या इलाज/रोग-मुक्ति की गारंटी नहीं। केवल इन keywords के आधार पर product को आपके लिए उपयुक्त नहीं माना जा सकता। अपनी स्वास्थ्य स्थिति, उम्र और चल रही दवाओं के अनुसार qualified doctor/registered dietitian से सलाह लें। prescribed दवा बंद या बदलें नहीं और dosage का अनुमान न लगाएँ।";
+    const describe = (p) => p[0] + " — Pack: " + p[1] + " | MRP: ₹" + p[2].toLocaleString("en-IN") + " | DP: ₹" + p[3].toLocaleString("en-IN") + ". " + p[4] + " घटक: " + p[5];
+    if (compareIntent && matched.length > 1) {
+      reply.textContent = "आपने तुलना पूछी है। नीचे catalogue के अनुसार जानकारी है:\\n" + matched.map(t => describe(catalogue[t.i])).join("\\n\\n") + "\\n\\n" + disclaimer;
+    } else if (matched.length) {
+      const p = catalogue[matched[0].i];
+      reply.textContent = "नमस्ते। आपके सवाल से संबंधित catalogue में यह product मिला:\\n" + describe(p) + "\\n\\n" + disclaimer;
     } else {
-      const weightQuestion = /(वजन|वज़न|vajan|wajan|weight|fat\\s*loss|मोटापा|kam karna)/i.test(question);
-      const fatigueQuestion = /(थकान|कमजोरी|कमज़ोरी|fatigue|tired|thakan|kamzori)/i.test(question);
-      if (weightQuestion) {
-        const p = catalogue[4];
-        reply.textContent = "नमस्ते। वजन प्रबंधन के बारे में पूछने के लिए धन्यवाद। हमारे catalogue में SR Fat Loss Powder का विवरण है: Pack " + p[1] + ", MRP ₹" + p[2].toLocaleString("en-IN") + ", DP ₹" + p[3].toLocaleString("en-IN") + ". " + p[4] + " " + p[5] + " यह seller catalogue की जानकारी है, वजन घटने या किसी बीमारी के इलाज की गारंटी नहीं। हमारा सुझाव है कि वजन प्रबंधन के लिए संतुलित भोजन, नियमित गतिविधि और पर्याप्त नींद पर ध्यान दें; product लेने से पहले doctor या registered dietitian से सलाह लें।";
-      } else if (fatigueQuestion) {
-        reply.textContent = "नमस्ते। थकान या कमजोरी के कई कारण हो सकते हैं, जैसे नींद की कमी, तनाव, खानपान या कोई स्वास्थ्य समस्या। केवल इस जानकारी के आधार पर कारण बताना या कोई product/दवा सुझाना सुरक्षित नहीं होगा। यदि समस्या लगातार बनी रहती है या रोजमर्रा के काम प्रभावित कर रही है, तो योग्य डॉक्टर से जाँच और सलाह लें। अचानक बहुत कमजोरी, सीने में दर्द, साँस लेने में परेशानी या बेहोशी हो तो तुरंत चिकित्सा सहायता लें।";
+      const suggestions = needTopics.filter(topic => topic.keys.some(key => q.includes(key))).map(topic => topic.i);
+      const unique = [...new Set(suggestions)];
+      if (unique.length) {
+        reply.textContent = "आपके लिखे विषय से catalogue में ये product descriptions संबंधित दिखाई देते हैं (यह चिकित्सा सलाह या व्यक्तिगत recommendation नहीं है):\\n" + unique.map(i => describe(catalogue[i])).join("\\n\\n") + "\\n\\n" + disclaimer;
       } else {
-        reply.textContent = "नमस्ते। आपका सवाल मिल गया। आप किसी Safe Rich product का नाम लिखें तो मैं catalogue के अनुसार उसका pack size, MRP, DP, उपलब्ध विवरण और ingredients बता सकता हूँ। स्वास्थ्य समस्या के आधार पर किसी product को इलाज बताना या बिना जाँच के लेने की सलाह देना सुरक्षित नहीं है। गंभीर या अचानक लक्षण हों तो तुरंत चिकित्सा सहायता लें।";
+        const fatigueQuestion = /(थकान|कमजोरी|कमज़ोरी|fatigue|tired|thakan|kamzori|weakness)/i.test(question);
+        reply.textContent = fatigueQuestion
+          ? "थकान या कमजोरी के कई कारण हो सकते हैं, जैसे नींद, तनाव, खानपान या कोई स्वास्थ्य समस्या। catalogue में SR Multiberries Juice, SR Fightone Juice और SR Bodyboost Juice के सामान्य wellness/energy संबंधी विवरण हैं, लेकिन इससे यह साबित नहीं होता कि वे आपकी थकान का इलाज करेंगे। लगातार या गंभीर समस्या में डॉक्टर से जाँच कराएँ।\\n\\n" + unique.map(i => describe(catalogue[i])).join("\\n\\n") + "\\n\\n" + disclaimer
+          : "मैं Safe Rich के सभी 14 products के catalogue विवरण, pack size, MRP, DP और उपलब्ध ingredients बता सकता हूँ। कृपया product का नाम या अपनी जरूरत के बारे में थोड़ा स्पष्ट लिखें—जैसे वजन प्रबंधन, digestion, energy, joint care या product comparison। स्वास्थ्य समस्या के आधार पर किसी product को इलाज बताना सुरक्षित नहीं है।\\n\\n" + disclaimer;
       }
     }
   });
