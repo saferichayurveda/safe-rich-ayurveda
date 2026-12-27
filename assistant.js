@@ -137,7 +137,7 @@
     ];
     const matched = productTopics.filter(topic => topic.keys.some(key => q.includes(key)));
     const compareIntent = /(compare|comparison|तुलना|तुलना\s*कर|tulna|tulana|tulna\s*kijiye|tulana\s*kijiye|antar|farq|fark|muqabla|difference|which\s+is\s+better|kaun\s+behtar|kaunsa\s+behtar|कौन\s+बेहतर)/i.test(question);
-    const disclaimer = "महत्वपूर्ण: यह केवल Safe Rich Ayurveda seller catalogue की जानकारी है, स्वतंत्र clinical प्रमाण, diagnosis या इलाज/रोग-मुक्ति की गारंटी नहीं। केवल इन keywords के आधार पर product को आपके लिए उपयुक्त नहीं माना जा सकता। अपनी स्वास्थ्य स्थिति, उम्र और चल रही दवाओं के अनुसार qualified doctor/registered dietitian से सलाह लें। prescribed दवा बंद या बदलें नहीं और dosage का अनुमान न लगाएँ।";
+    const disclaimer = "महत्वपूर्ण: यह केवल Safe Rich Ayurveda seller catalogue की जानकारी है, स्वतंत्र clinical प्रमाण, diagnosis या इलाज/रोग-मुक्ति की गारंटी नहीं। यह सामान्य product जानकारी है। आपकी उम्र, स्वास्थ्य स्थिति और चल रही दवाओं के अनुसार यह product लेना उचित है या नहीं, इसकी पुष्टि योग्य डॉक्टर/registered dietitian से करें। अपनी स्वास्थ्य स्थिति, उम्र और चल रही दवाओं के अनुसार qualified doctor/registered dietitian से सलाह लें। prescribed दवा बंद या बदलें नहीं और dosage का अनुमान न लगाएँ।";
     const describe = (p) => p[0] + " — Pack: " + p[1] + " | MRP: ₹" + p[2].toLocaleString("en-IN") + " | DP: ₹" + p[3].toLocaleString("en-IN") + ". " + p[4] + " घटक: " + p[5];
     if (compareIntent) {
       const namedProducts = catalogue.map((p,i) => ({i,p})).filter(({p}) => {
