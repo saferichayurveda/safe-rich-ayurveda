@@ -15,8 +15,8 @@ export async function handleAdmin(request,env){
  if(path==="/api/sales/admin/leads"&&request.method==="GET"){await ready(env);const rows=await env.DB.prepare("SELECT id,name,mobile,city,product,source,interest,readiness,consent,status,notes,created_at,updated_at FROM sales_leads ORDER BY id DESC LIMIT 500").all();return json({success:true,leads:(rows.results||[]).map(x=>({...x,...scoreLead(x)}))})}
  if(path==="/api/sales/admin/leads"&&request.method==="PATCH"){
   if(!sameOrigin(request))return json({success:false,error:"Invalid origin"},403);
-  const b=await request.json(),id=Number(b.id),status=clean(b.status,30),readiness=clean(b.readiness,30),notes=clean(b.notes,1000);
-  if(!Number.isInteger(id)||id<1||!["new","contacted","interested","follow_up","ordered","closed","not_interested"].includes(status)||!["unknown","low","medium","high"].includes(readiness))return json({success:false,error:"Invalid lead update"},400);
+  const b=await request.json(),id=Number(b.id),status=clean(b.status,30),rawReadiness=clean(b.readiness,30),readiness=["unknown","low","medium","high"].includes(rawReadiness)?rawReadiness:"unknown",notes=clean(b.notes,1000);
+  if(!Number.isInteger(id)||id<1||!["new","contacted","interested","follow_up","ordered","closed","not_interested"].includes(status))return json({success:false,error:"Invalid lead update"},400);
   await ready(env);await env.DB.prepare("UPDATE sales_leads SET status=?,readiness=?,notes=?,updated_at=datetime('now') WHERE id=?").bind(status,readiness,notes,id).run();return json({success:true});
  }
  return json({success:false,error:"Not found"},404)
