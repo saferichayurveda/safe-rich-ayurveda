@@ -158,13 +158,14 @@
           : "मैं Safe Rich के सभी 14 products के catalogue विवरण, pack size, MRP, DP और उपलब्ध ingredients बता सकता हूँ। कृपया product का नाम या अपनी जरूरत के बारे में थोड़ा स्पष्ट लिखें—जैसे वजन प्रबंधन, digestion, energy, joint care या product comparison। स्वास्थ्य समस्या के आधार पर किसी product को इलाज बताना सुरक्षित नहीं है।\n\n" + disclaimer;
       }
     }
+    reply.textContent += "\n\nअधिक जानकारी, product की पूरी जानकारी और order के लिए 9956303252 पर call कर सकते हैं।";
   });
   syncHelpFields();
   product.addEventListener("change", () => {
     const p = catalogue[Number(product.value)];
     if (!p) { detail.style.display = "none"; return; }
     detail.style.display = "block";
-    detail.textContent = p[0] + " — Pack: " + p[1] + " | Catalogue MRP: ₹" + p[2].toLocaleString("en-IN") + " | Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + "\n\n" + p[4] + "\n" + p[5] + "\n\nमहत्वपूर्ण: ये विवरण केवल seller catalogue से लिए गए हैं, स्वतंत्र clinical evidence या इलाज/रोग-मुक्ति का दावा नहीं हैं। कोई dosage अनुमान से न लें; सेवन से पहले योग्य healthcare professional से सलाह लें। Diabetes, heart या अन्य prescribed treatment बंद न करें।";
+    detail.textContent = p[0] + " — Pack: " + p[1] + " | Catalogue MRP: ₹" + p[2].toLocaleString("en-IN") + " | Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + "\n\n" + p[4] + "\n" + p[5] + "\n\nमहत्वपूर्ण: ये विवरण केवल seller catalogue से लिए गए हैं, स्वतंत्र clinical evidence या इलाज/रोग-मुक्ति का दावा नहीं हैं। कोई dosage अनुमान से न लें; सेवन से पहले योग्य healthcare professional से सलाह लें। Diabetes, heart या अन्य prescribed treatment बंद न करें।\n\nअधिक जानकारी, product की पूरी जानकारी और order के लिए 9956303252 पर call करें।";
   });
   host.querySelector("#sg-submit").addEventListener("click", async () => {
     const result = host.querySelector("#sg-result");
