@@ -62,6 +62,7 @@
         <div><label class="sg-label" for="sg-mobile">मोबाइल नंबर</label><input id="sg-mobile" maxlength="10" inputmode="numeric" autocomplete="tel-national" placeholder="10 अंकों का नंबर"></div>
       </div>
       <label class="sg-label" for="sg-city">शहर</label><input id="sg-city" maxlength="80" placeholder="आपका शहर">
+      <label class="sg-label" for="sg-readiness">खरीदने की तैयारी</label><select id="sg-readiness"><option value="unknown">अभी तय नहीं</option><option value="low">फिलहाल जानकारी ले रहा/रही हूँ</option><option value="medium">खरीदने पर विचार कर रहा/रही हूँ</option><option value="high">ऑर्डर करने के लिए तैयार हूँ</option></select><p class="sg-note">यह जानकारी हमारी टीम को आपकी enquiry का सही follow-up करने में मदद करेगी।</p>
       <label class="sg-label"><input id="sg-consent" type="checkbox" style="width:auto;margin-right:8px">मैं Safe Rich Ayurveda को इस enquiry के संबंध में फोन/WhatsApp से संपर्क करने की अनुमति देता/देती हूँ।</label>
       <p class="sg-note">आपकी जानकारी केवल enquiry और आपकी अनुमति के अनुसार follow-up के लिए भेजी जाएगी। कोई WhatsApp message अपने-आप नहीं भेजा जाएगा।</p>
       <button class="sg-btn" id="sg-submit" type="button">Enquiry भेजें</button>
@@ -172,6 +173,7 @@
     const name = host.querySelector("#sg-name").value.trim();
     const mobile = host.querySelector("#sg-mobile").value.trim();
     const city = host.querySelector("#sg-city").value.trim();
+    const readiness = host.querySelector("#sg-readiness").value;
     const consent = host.querySelector("#sg-consent").checked;
     const question = host.querySelector("#sg-question").value.trim();
     const needsProduct = help.value === "Product information" || help.value === "Order assistance";
@@ -186,7 +188,7 @@
       const response = await fetch("/api/sales/leads", {
         method: "POST",
         headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({name,mobile,city,product:selected ? selected[0] : (help.value === "Health concern" ? "Health concern enquiry" : "General assistance"),consent:true,source:"guided-assistant",interest:help.value,question})
+        body: JSON.stringify({name,mobile,city,product:selected ? selected[0] : (help.value === "Health concern" ? "Health concern enquiry" : "General assistance"),consent:true,source:"guided-assistant",interest:help.value,readiness,question})
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || "Enquiry नहीं भेजी जा सकी।");
