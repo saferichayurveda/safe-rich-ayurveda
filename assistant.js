@@ -93,7 +93,7 @@
     }
   };
   help.addEventListener("change", syncHelpFields);
-  host.querySelector("#sg-draft-reply").addEventListener("click", () => {
+  host.querySelector("#sg-draft-reply").addEventListener("click", async () => {
     const question = host.querySelector("#sg-question").value.trim();
     const reply = host.querySelector("#sg-reply");
     if (!question) {
@@ -190,6 +190,31 @@
       }
     }
     reply.textContent += "\n\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
+    const aiButton = host.querySelector("#sg-draft-reply");
+    aiButton.disabled = true;
+    const oldButtonText = aiButton.textContent;
+    aiButton.textContent = "AI जवाब तैयार कर रहा है…";
+    try {
+      const aiResponse = await fetch("/api/ai-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          productName: catalogue[Number(product.value)]?.[0] || ""
+        })
+      });
+      const aiData = await aiResponse.json();
+      if (aiResponse.ok && aiData.success && typeof aiData.answer === "string") {
+        reply.textContent = aiData.answer + "\n\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
+      } else if (aiResponse.status !== 503) {
+        reply.textContent += "\n\n(फिलहाल AI सेवा उपलब्ध नहीं है; ऊपर catalogue-आधारित जानकारी दी गई है।)";
+      }
+    } catch {
+      reply.textContent += "\n\n(फिलहाल AI सेवा से संपर्क नहीं हो पाया; ऊपर catalogue-आधारित जानकारी दी गई है।)";
+    } finally {
+      aiButton.disabled = false;
+      aiButton.textContent = oldButtonText;
+    }
   });
   syncHelpFields();
   product.addEventListener("change", () => {
