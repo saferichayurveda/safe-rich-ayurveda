@@ -14,5 +14,13 @@
       "database_name": "safe-rich-referral",
       "database_id": "9523b9a0-f24e-46a5-8e9c-00de9963ce81"
     }
-  ]
+  ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_id": "9523b9a0-f24e-46a5-8e9c-00de9963ce81"
+      }
+    ]
+  }
 }
