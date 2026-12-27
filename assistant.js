@@ -137,7 +137,7 @@
     ];
     const matched = productTopics.filter(topic => topic.keys.some(key => q.includes(key)));
     const compareIntent = /(compare|comparison|तुलना|तुलना\s*कर|tulna|tulana|tulna\s*kijiye|tulana\s*kijiye|antar|farq|fark|muqabla|difference|which\s+is\s+better|kaun\s+behtar|kaunsa\s+behtar|कौन\s+बेहतर)/i.test(question);
-    const disclaimer = "महत्वपूर्ण: यह केवल Safe Rich Ayurveda seller catalogue की जानकारी है, स्वतंत्र clinical प्रमाण, diagnosis या इलाज/रोग-मुक्ति की गारंटी नहीं। यह सामान्य product जानकारी है। आपकी उम्र, स्वास्थ्य स्थिति और चल रही दवाओं के अनुसार यह product लेना उचित है या नहीं, इसकी पुष्टि योग्य डॉक्टर/registered dietitian से करें। अपनी स्वास्थ्य स्थिति, उम्र और चल रही दवाओं के अनुसार qualified doctor/registered dietitian से सलाह लें। prescribed दवा बंद या बदलें नहीं और dosage का अनुमान न लगाएँ।";
+    const disclaimer = "नोट: यह जानकारी Safe Rich Ayurveda के seller catalogue पर आधारित है, इलाज या परिणाम की गारंटी नहीं। अपनी स्वास्थ्य स्थिति और चल रही दवाओं के अनुसार सेवन से पहले योग्य डॉक्टर/registered dietitian से सलाह लें। prescribed दवा बंद/बदलें नहीं और dosage का अनुमान न लगाएँ।";
     const describe = (p) => p[0] + " — Pack: " + p[1] + " | MRP: ₹" + p[2].toLocaleString("en-IN") + " | DP: ₹" + p[3].toLocaleString("en-IN") + ". " + p[4] + " घटक: " + p[5];
     if (compareIntent) {
       const namedProducts = catalogue.map((p,i) => ({i,p})).filter(({p}) => {
@@ -157,8 +157,8 @@
       const saving = Math.max(0, p[2] - p[3]);
       const isFatLoss = p[0] === "SR Fat Loss Powder";
       const pitch = isFatLoss
-        ? "🌿 **आपकी जरूरत: वजन प्रबंधन**\n\nआपने वजन कम करने के लिए जानकारी माँगी है। Safe Rich Ayurveda के catalogue में SR Fat Loss Powder उपलब्ध है। यह उन ग्राहकों के लिए catalogue में प्रस्तुत किया गया है जो weight-management और digestion से जुड़ी जानकारी देखना चाहते हैं।\n\n**इस product की पूरी जानकारी**\n• Pack: " + p[1] + "\n• MRP: ₹" + p[2].toLocaleString("en-IN") + "\n• आज की catalogue DP: ₹" + p[3].toLocaleString("en-IN") + "\n• MRP से अंतर: ₹" + saving.toLocaleString("en-IN") + "\n• Catalogue में बताए गए ingredients: आंवला, पीपल, बहेड़ा, हरड़, सौंफ, सोंठ, गिलोय और चव्य।\n\n**यह आपके लिए क्या स्पष्ट करता है?**\nCatalogue इसे weight-management और digestion से संबंधित product बताता है। लेकिन केवल product description या ingredients से वजन घटने का परिणाम, गति या प्रभाव निश्चित नहीं किया जा सकता।\n\n**आगे क्या करें?**\nयदि आप इसे खरीदने पर विचार कर रहे हैं, तो पहले अपनी उम्र, स्वास्थ्य स्थिति और चल रही दवाओं के अनुसार योग्य डॉक्टर/registered dietitian से पूछें। हमारी टीम से pack, वर्तमान कीमत, उपलब्धता और order प्रक्रिया की पुष्टि के लिए नीचे कॉल या WhatsApp करें।"
-        : "🌿 **आपके सवाल से संबंधित product catalogue में मिला**\n\n" + describe(p) + "\n\n**आगे क्या करें?** यदि आप इसे खरीदने पर विचार कर रहे हैं, तो pack, वर्तमान कीमत, उपलब्धता और order प्रक्रिया की पुष्टि के लिए हमारी टीम से नीचे संपर्क करें।";
+        ? "🌿 वजन प्रबंधन के लिए आपने SR Fat Loss Powder के बारे में पूछा है।\n\n**Product details**\n• Pack: " + p[1] + "\n• MRP: ₹" + p[2].toLocaleString("en-IN") + "\n• Catalogue price (DP): ₹" + p[3].toLocaleString("en-IN") + "\n• Catalogue ingredients: आंवला, पीपल, बहेड़ा, हरड़, सौंफ, सोंठ, गिलोय और चव्य।\n\nयह catalogue में weight-management और digestion से संबंधित product के रूप में दिया गया है। इससे वजन घटने का निश्चित परिणाम या समय बताना संभव नहीं है।\n\n**क्या आप pack/उपलब्धता की पुष्टि करके ऑर्डर की प्रक्रिया जानना चाहेंगे?** नीचे कॉल या WhatsApp बटन से हमारी टीम से बात करें।"
+        : "🌿 **आपके सवाल से संबंधित product**\n\n" + describe(p) + "\n\n**क्या आप इसकी उपलब्धता और ऑर्डर की प्रक्रिया जानना चाहेंगे?** नीचे कॉल या WhatsApp बटन से हमारी टीम से बात करें."
       reply.textContent = pitch + "\n\n" + disclaimer;
     } else {
       const suggestions = needTopics.filter(topic => topic.keys.some(key => q.includes(key))).map(topic => topic.i);
@@ -178,7 +178,7 @@
         }
       }
     }
-    reply.textContent += "\n\nयदि catalogue की जानकारी के बाद आप खरीदना चाहें, तो कीमत/उपलब्धता की पुष्टि और order में सहायता के लिए नीचे कॉल या WhatsApp बटन दबाएँ। कोई order आपकी स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
+    reply.textContent += "\n\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
   });
   syncHelpFields();
   product.addEventListener("change", () => {
