@@ -155,9 +155,21 @@
     } else if (matched.length) {
       const p = catalogue[matched[0].i];
       const saving = Math.max(0, p[2] - p[3]);
-      const pitch = "🌿 Safe Rich Ayurveda में आपकी रुचि के लिए धन्यवाद!\n\nआपके सवाल से संबंधित product: " + p[0] + "\n\n📦 पैक: " + p[1] + "\n🏷️ MRP: ₹" + p[2].toLocaleString("en-IN") + "\n✨ Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + (saving > 0 ? "\n💚 MRP से बचत: ₹" + saving.toLocaleString("en-IN") : "") + "\n\n🌿 Catalogue में product की जानकारी: " + p[4] + "\n\nमुख्य उपलब्ध ingredients: " + p[5] + "\n\nहमारी कोशिश है कि आप खरीदने से पहले product की पूरी जानकारी समझें। यदि यह product आपकी रुचि का है, तो हमारी टीम से current stock, delivery और order की पुष्टि कर सकते हैं।\n\nक्या आप इस product का order करना चाहेंगे या पहले कोई सवाल पूछना चाहेंगे?\n\n📲 नीचे WhatsApp बटन दबाएँ—आपके चुने हुए product का नाम और catalogue price संदेश में पहले से जुड़ जाएगा।";
+      const orderIntent = /(order|ऑर्डर|खरीद|buy|purchase|मंगवा|मंगाना|लेना है)/i.test(question);
+      const pitch = "🌿 Safe Rich Ayurveda — आपके लिए product की पूरी जानकारी\n\n" +
+        "आपके सवाल से संबंधित product है: " + p[0] + "\n\n" +
+        "📦 Pack size: " + p[1] + "\n" +
+        "🏷️ MRP: ₹" + p[2].toLocaleString("en-IN") + "\n" +
+        "✨ आज की catalogue DP: ₹" + p[3].toLocaleString("en-IN") +
+        (saving > 0 ? "\n💚 MRP की तुलना में बचत: ₹" + saving.toLocaleString("en-IN") : "") +
+        "\n\n🌿 Catalogue में बताई गई जानकारी: " + p[4] +
+        "\n\n🧾 उपलब्ध ingredients: " + p[5] +
+        "\n\nहम चाहते हैं कि आप product की जानकारी समझकर ही फैसला लें। Current stock, delivery और final order details हमारी टीम से confirm की जा सकती हैं।" +
+        (orderIntent
+          ? "\n\n📲 आपने order में रुचि दिखाई है। नीचे WhatsApp बटन दबाकर product का नाम और catalogue price भेजें; हमारी टीम आगे की प्रक्रिया बताएगी।"
+          : "\n\nक्या आप इस product की availability और order प्रक्रिया जानना चाहेंगे, या पहले कोई सवाल पूछना चाहेंगे? नीचे WhatsApp बटन से सीधे हमारी टीम से बात कर सकते हैं।");
       reply.textContent = pitch + "\n\n" + disclaimer;
-      const waMessage = "Namaste Safe Rich Ayurveda, mujhe " + p[0] + " (Pack: " + p[1] + ", catalogue DP: Rs " + p[3] + ") ke baare mein aur current availability, delivery aur order ki jankari chahiye.";
+      const waMessage = "नमस्ते Safe Rich Ayurveda, मुझे " + p[0] + " (Pack: " + p[1] + ", Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + ") की current availability, delivery और order प्रक्रिया की जानकारी चाहिए। कृपया सहायता करें।";
       host.querySelector("#sg-contact-actions .sg-whatsapp").href = "https://wa.me/919956303252?text=" + encodeURIComponent(waMessage);
     } else {
       const suggestions = needTopics.filter(topic => topic.keys.some(key => q.includes(key))).map(topic => topic.i);
