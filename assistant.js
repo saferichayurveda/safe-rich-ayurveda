@@ -154,7 +154,12 @@
       }
     } else if (matched.length) {
       const p = catalogue[matched[0].i];
-      reply.textContent = "नमस्ते। आपके सवाल से संबंधित catalogue में यह product मिला:\n" + describe(p) + "\n\n" + disclaimer;
+      const saving = Math.max(0, p[2] - p[3]);
+      const isFatLoss = p[0] === "SR Fat Loss Powder";
+      const pitch = isFatLoss
+        ? "🌿 **आपकी जरूरत: वजन प्रबंधन**\n\nआपने वजन कम करने के लिए जानकारी माँगी है। Safe Rich Ayurveda के catalogue में SR Fat Loss Powder उपलब्ध है। यह उन ग्राहकों के लिए catalogue में प्रस्तुत किया गया है जो weight-management और digestion से जुड़ी जानकारी देखना चाहते हैं।\n\n**इस product की पूरी जानकारी**\n• Pack: " + p[1] + "\n• MRP: ₹" + p[2].toLocaleString("en-IN") + "\n• आज की catalogue DP: ₹" + p[3].toLocaleString("en-IN") + "\n• MRP से अंतर: ₹" + saving.toLocaleString("en-IN") + "\n• Catalogue में बताए गए ingredients: आंवला, पीपल, बहेड़ा, हरड़, सौंफ, सोंठ, गिलोय और चव्य।\n\n**यह आपके लिए क्या स्पष्ट करता है?**\nCatalogue इसे weight-management और digestion से संबंधित product बताता है। लेकिन केवल product description या ingredients से वजन घटने का परिणाम, गति या प्रभाव निश्चित नहीं किया जा सकता।\n\n**आगे क्या करें?**\nयदि आप इसे खरीदने पर विचार कर रहे हैं, तो पहले अपनी उम्र, स्वास्थ्य स्थिति और चल रही दवाओं के अनुसार योग्य डॉक्टर/registered dietitian से पूछें। हमारी टीम से pack, वर्तमान कीमत, उपलब्धता और order प्रक्रिया की पुष्टि के लिए नीचे कॉल या WhatsApp करें।"
+        : "🌿 **आपके सवाल से संबंधित product catalogue में मिला**\n\n" + describe(p) + "\n\n**आगे क्या करें?** यदि आप इसे खरीदने पर विचार कर रहे हैं, तो pack, वर्तमान कीमत, उपलब्धता और order प्रक्रिया की पुष्टि के लिए हमारी टीम से नीचे संपर्क करें।";
+      reply.textContent = pitch + "\n\n" + disclaimer;
     } else {
       const suggestions = needTopics.filter(topic => topic.keys.some(key => q.includes(key))).map(topic => topic.i);
       const unique = [...new Set(suggestions)];
