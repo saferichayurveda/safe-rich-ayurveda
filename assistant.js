@@ -127,7 +127,7 @@
       {i:13, keys:["weakness","kamzori","कमजोरी","थकान","fatigue"]}
     ];
     const matched = productTopics.filter(topic => topic.keys.some(key => q.includes(key)));
-    const compareIntent = /(compare|comparison|तुलना|फर्क|difference|कौन बेहतर)/i.test(question);
+    const compareIntent = /(compare|comparison|तुलना|तुलना\s*कर|tulna|tulana|tulna\s*kijiye|tulana\s*kijiye|antar|farq|fark|muqabla|difference|which\s+is\s+better|kaun\s+behtar|kaunsa\s+behtar|कौन\s+बेहतर)/i.test(question);
     const disclaimer = "महत्वपूर्ण: यह केवल Safe Rich Ayurveda seller catalogue की जानकारी है, स्वतंत्र clinical प्रमाण, diagnosis या इलाज/रोग-मुक्ति की गारंटी नहीं। केवल इन keywords के आधार पर product को आपके लिए उपयुक्त नहीं माना जा सकता। अपनी स्वास्थ्य स्थिति, उम्र और चल रही दवाओं के अनुसार qualified doctor/registered dietitian से सलाह लें। prescribed दवा बंद या बदलें नहीं और dosage का अनुमान न लगाएँ।";
     const describe = (p) => p[0] + " — Pack: " + p[1] + " | MRP: ₹" + p[2].toLocaleString("en-IN") + " | DP: ₹" + p[3].toLocaleString("en-IN") + ". " + p[4] + " घटक: " + p[5];
     if (compareIntent) {
@@ -158,13 +158,14 @@
           : "मैं Safe Rich के सभी 14 products के catalogue विवरण, pack size, MRP, DP और उपलब्ध ingredients बता सकता हूँ। कृपया product का नाम या अपनी जरूरत के बारे में थोड़ा स्पष्ट लिखें—जैसे वजन प्रबंधन, digestion, energy, joint care या product comparison। स्वास्थ्य समस्या के आधार पर किसी product को इलाज बताना सुरक्षित नहीं है।\n\n" + disclaimer;
       }
     }
+    reply.textContent += "\n\nअधिक जानकारी, product की पूरी जानकारी और order के लिए 9956303252 पर call कर सकते हैं।";
   });
   syncHelpFields();
   product.addEventListener("change", () => {
     const p = catalogue[Number(product.value)];
     if (!p) { detail.style.display = "none"; return; }
     detail.style.display = "block";
-    detail.textContent = p[0] + " — Pack: " + p[1] + " | Catalogue MRP: ₹" + p[2].toLocaleString("en-IN") + " | Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + "\n\n" + p[4] + "\n" + p[5] + "\n\nमहत्वपूर्ण: ये विवरण केवल seller catalogue से लिए गए हैं, स्वतंत्र clinical evidence या इलाज/रोग-मुक्ति का दावा नहीं हैं। कोई dosage अनुमान से न लें; सेवन से पहले योग्य healthcare professional से सलाह लें। Diabetes, heart या अन्य prescribed treatment बंद न करें।";
+    detail.textContent = p[0] + " — Pack: " + p[1] + " | Catalogue MRP: ₹" + p[2].toLocaleString("en-IN") + " | Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + "\n\n" + p[4] + "\n" + p[5] + "\n\nमहत्वपूर्ण: ये विवरण केवल seller catalogue से लिए गए हैं, स्वतंत्र clinical evidence या इलाज/रोग-मुक्ति का दावा नहीं हैं। कोई dosage अनुमान से न लें; सेवन से पहले योग्य healthcare professional से सलाह लें। Diabetes, heart या अन्य prescribed treatment बंद न करें।\n\nअधिक जानकारी, product की पूरी जानकारी और order के लिए 9956303252 पर call करें।";
   });
   host.querySelector("#sg-submit").addEventListener("click", async () => {
     const result = host.querySelector("#sg-result");
