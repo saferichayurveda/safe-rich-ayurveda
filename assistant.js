@@ -45,9 +45,16 @@
         <option value="Health concern">स्वास्थ्य संबंधी सवाल है</option>
       </select>
       <div id="sg-health" class="sg-bubble" style="display:none;margin-top:12px">स्वास्थ्य संबंधी समस्या का निदान या इलाज बताना इस assistant का काम नहीं है। किसी product को दवा या इलाज का विकल्प न मानें। कृपया योग्य डॉक्टर/स्वास्थ्य विशेषज्ञ से सलाह लें। गंभीर या अचानक लक्षण हों तो तुरंत चिकित्सा सहायता लें।</div>
-      <label class="sg-label" for="sg-product">जिस product के बारे में जानना चाहते हैं</label>
-      <select id="sg-product"><option value="">Product चुनें</option>${catalogue.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("")}</select>
-      <div id="sg-detail" class="sg-bubble" style="display:none;margin-top:12px"></div>
+      <div id="sg-question-wrap" style="display:none">
+        <label class="sg-label" for="sg-question">अपना सवाल या समस्या लिखें</label>
+        <textarea id="sg-question" maxlength="1200" rows="4" placeholder="उदाहरण: मुझे अक्सर थकान रहती है। मुझे क्या सावधानी रखनी चाहिए?"></textarea>
+        <p class="sg-note">कृपया निजी medical reports या अत्यधिक संवेदनशील जानकारी यहाँ न लिखें।</p>
+      </div>
+      <div id="sg-product-wrap">
+        <label class="sg-label" for="sg-product">जिस product के बारे में जानना चाहते हैं</label>
+        <select id="sg-product"><option value="">Product चुनें</option>${catalogue.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("")}</select>
+        <div id="sg-detail" class="sg-bubble" style="display:none;margin-top:12px"></div>
+      </div>
       <div class="sg-grid">
         <div><label class="sg-label" for="sg-name">आपका नाम</label><input id="sg-name" maxlength="120" autocomplete="name" placeholder="पूरा नाम"></div>
         <div><label class="sg-label" for="sg-mobile">मोबाइल नंबर</label><input id="sg-mobile" maxlength="10" inputmode="numeric" autocomplete="tel-national" placeholder="10 अंकों का नंबर"></div>
@@ -65,7 +72,15 @@
   const product = host.querySelector("#sg-product");
   const detail = host.querySelector("#sg-detail");
   help.addEventListener("change", () => {
-    host.querySelector("#sg-health").style.display = help.value === "Health concern" ? "block" : "none";
+    const health = help.value === "Health concern";
+    const needsProduct = help.value === "Product information" || help.value === "Order assistance";
+    host.querySelector("#sg-health").style.display = health ? "block" : "none";
+    host.querySelector("#sg-question-wrap").style.display = health ? "block" : "none";
+    host.querySelector("#sg-product-wrap").style.display = needsProduct ? "block" : "none";
+    if (!needsProduct) {
+      product.value = "";
+      detail.style.display = "none";
+    }
   });
   product.addEventListener("change", () => {
     const p = catalogue[Number(product.value)];
@@ -79,9 +94,11 @@
     const mobile = host.querySelector("#sg-mobile").value.trim();
     const city = host.querySelector("#sg-city").value.trim();
     const consent = host.querySelector("#sg-consent").checked;
+    const question = host.querySelector("#sg-question").value.trim();
+    const needsProduct = help.value === "Product information" || help.value === "Order assistance";
     const selected = catalogue[Number(product.value)];
-    if (!help.value || !selected || !name || !/^[6-9][0-9]{9}$/.test(mobile) || !city || !consent) {
-      result.textContent = "कृपया सहायता का प्रकार, product, सही नाम, 10 अंकों का मोबाइल, शहर और संपर्क की अनुमति भरें।";
+    if (!help.value || (needsProduct && !selected) || (help.value === "Health concern" && !question) || !name || !/^[6-9][0-9]{9}$/.test(mobile) || !city || !consent) {
+      result.textContent = "कृपया सहायता का प्रकार, जरूरी जानकारी, सही नाम, 10 अंकों का मोबाइल, शहर और संपर्क की अनुमति भरें।";
       result.className = "sg-note";
       return;
     }
@@ -90,7 +107,7 @@
       const response = await fetch("/api/sales/leads", {
         method: "POST",
         headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({name,mobile,city,product:selected[0],consent:true,source:"guided-assistant",interest:help.value})
+        body: JSON.stringify({name,mobile,city,product:selected ? selected[0] : (help.value === "Health concern" ? "Health concern enquiry" : "General assistance"),consent:true,source:"guided-assistant",interest:help.value,question})
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || "Enquiry नहीं भेजी जा सकी।");
