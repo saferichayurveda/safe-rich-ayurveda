@@ -112,8 +112,6 @@
       {i:13, keys:["bodyboost","body boost"]}
     ];
     const matched = productTopics.find(topic => topic.keys.some(key => q.includes(key)));
-    const reply = host.querySelector("#sg-reply");
-    reply.style.display = "block";
     if (matched) {
       const p = catalogue[matched.i];
       reply.textContent = "नमस्ते। आपके सवाल के अनुसार हमारे Safe Rich Ayurveda catalogue में " + p[0] + " उपलब्ध है।\\nपैक: " + p[1] + " | MRP: ₹" + p[2].toLocaleString("en-IN") + " | DP: ₹" + p[3].toLocaleString("en-IN") + ".\\nCatalogue में दी गई जानकारी: " + p[4] + "\\nCatalogue में बताए गए घटक: " + p[5] + "\\nहमारा सुझाव: पहले product की पूरी label/ingredients जानकारी पढ़ें और अपनी उम्र, स्वास्थ्य स्थिति, चल रही दवाओं तथा जरूरत के अनुसार qualified doctor या registered dietitian/health professional से सलाह लें। यह seller catalogue की जानकारी है, इलाज/रोग-मुक्ति या परिणाम की गारंटी नहीं। इसे prescribed treatment का विकल्प न मानें और dosage का अनुमान न लगाएँ।";
