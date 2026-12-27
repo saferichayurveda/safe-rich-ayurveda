@@ -10,7 +10,7 @@ export async function handleLead(request,env){
   if(!name||!/^[6-9][0-9]{9}$/.test(mobile)||!city||!product||b.consent!==true)return json({success:false,error:"नाम, सही मोबाइल, शहर, उत्पाद और संपर्क की अनुमति आवश्यक है।"},400);
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS sales_leads (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,mobile TEXT NOT NULL,city TEXT NOT NULL,product TEXT NOT NULL,source TEXT NOT NULL DEFAULT 'website',interest TEXT NOT NULL DEFAULT 'interested',readiness TEXT NOT NULL DEFAULT 'unknown',consent INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'new',notes TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL DEFAULT (datetime('now')),updated_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
   const readiness="अभी तय नहीं";
-  const result=await env.DB.prepare("undefined").bind(name,mobile,city,product,source,interest,readiness,question ? "Customer question: "+question : "").run();
+  const result=await env.DB.prepare("INSERT INTO sales_leads(name,mobile,city,product,source,interest,readiness,consent,notes) VALUES(?,?,?,?,?,?,?,1,?)").bind(name,mobile,city,product,source,interest,readiness,question ? "Customer question: "+question : "").run();
   return json({success:true,id:result.meta?.last_row_id||null,message:"आपकी जानकारी मिल गई। हमारी टीम अनुमति के अनुसार संपर्क करेगी।"});
  }catch(e){return json({success:false,error:"Lead सुरक्षित नहीं हो सकी। बाद में प्रयास करें।"},500)}
 }
