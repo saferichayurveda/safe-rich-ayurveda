@@ -153,10 +153,16 @@
       if (unique.length) {
         reply.textContent = "आपके लिखे विषय से catalogue में ये product descriptions संबंधित दिखाई देते हैं (यह चिकित्सा सलाह या व्यक्तिगत recommendation नहीं है):\n\n" + unique.map(i => describe(catalogue[i])).join("\n\n") + "\n\n" + disclaimer;
       } else {
+        const abdominalPainQuestion = /(पेट.{0,12}(दर्द|दुख)|पेट दर्द|stomach pain|abdominal pain|pet mein dard|pet dard)/i.test(question);
+        const bowelQuestion = /(शौच|पाखाना|मल त्याग|कब्ज|constipat|stool|motion|bowel|toilet|sauch|shauch|pet saaf|पेट साफ)/i.test(question);
         const fatigueQuestion = /(थकान|कमजोरी|कमज़ोरी|fatigue|tired|thakan|kamzori|weakness)/i.test(question);
-        reply.textContent = fatigueQuestion
-          ? "थकान या कमजोरी के कई कारण हो सकते हैं, जैसे नींद, तनाव, खानपान या कोई स्वास्थ्य समस्या। catalogue में SR Multiberries Juice, SR Fightone Juice और SR Bodyboost Juice के सामान्य wellness/energy संबंधी विवरण हैं, लेकिन इससे यह साबित नहीं होता कि वे आपकी थकान का इलाज करेंगे। लगातार या गंभीर समस्या में डॉक्टर से जाँच कराएँ।\n\n" + disclaimer
-          : "मैं Safe Rich के सभी 14 products के catalogue विवरण, pack size, MRP, DP और उपलब्ध ingredients बता सकता हूँ। कृपया product का नाम या अपनी जरूरत के बारे में थोड़ा स्पष्ट लिखें—जैसे वजन प्रबंधन, digestion, energy, joint care या product comparison। स्वास्थ्य समस्या के आधार पर किसी product को इलाज बताना सुरक्षित नहीं है।\n\n" + disclaimer;
+        if (abdominalPainQuestion || bowelQuestion) {
+          reply.textContent = "आपने पेट दर्द और/या शौच साफ न होने की बात बताई है। इसके कई कारण हो सकते हैं; केवल इस संदेश से कारण पता नहीं लगाया जा सकता। पर्याप्त पानी पिएँ, भोजन में फल-सब्जियाँ और रेशेदार आहार धीरे-धीरे शामिल करें तथा हल्की नियमित गतिविधि रखें। यदि कब्ज लगातार बनी रहे, बार-बार पेट दर्द हो या समस्या बढ़े तो डॉक्टर से जाँच कराएँ। तेज/अचानक पेट दर्द, पेट बहुत फूलना, उल्टी, बुखार, मल में खून, या मल/गैस बिल्कुल न निकलना हो तो तुरंत चिकित्सा सहायता लें।\\n\\nSafe Rich catalogue में SR Gasotone Juice का विवरण digestion, gas, bloating और acidity से संबंधित है (Pack 500 ML | MRP ₹1,650 | DP ₹1,278)। यह विवरण केवल seller catalogue की जानकारी है—यह कब्ज या पेट दर्द का प्रमाणित इलाज नहीं है और आपके लिए उपयुक्त होने की पुष्टि नहीं करता। पेट दर्द/कब्ज के लिए इसे दवा के विकल्प के रूप में न लें। उपयोग से पहले योग्य डॉक्टर/registered dietitian से सलाह लें।\\n\\n" + disclaimer;
+        } else {
+          reply.textContent = fatigueQuestion
+            ? "थकान या कमजोरी के कई कारण हो सकते हैं, जैसे नींद, तनाव, खानपान या कोई स्वास्थ्य समस्या। catalogue में SR Multiberries Juice, SR Fightone Juice और SR Bodyboost Juice के सामान्य wellness/energy संबंधी विवरण हैं, लेकिन इससे यह साबित नहीं होता कि वे आपकी थकान का इलाज करेंगे। लगातार या गंभीर समस्या में डॉक्टर से जाँच कराएँ।\\n\\n" + disclaimer
+            : "मैं Safe Rich के सभी 14 products के catalogue विवरण, pack size, MRP, DP और उपलब्ध ingredients बता सकता हूँ। कृपया product का नाम या अपनी जरूरत के बारे में थोड़ा स्पष्ट लिखें—जैसे वजन प्रबंधन, digestion, energy, joint care या product comparison। स्वास्थ्य समस्या के आधार पर किसी product को इलाज बताना सुरक्षित नहीं है।\\n\\n" + disclaimer;
+        }
       }
     }
     reply.textContent += "\n\nअधिक जानकारी, product की पूरी जानकारी और order के लिए 9956303252 पर call कर सकते हैं।";
