@@ -94,15 +94,40 @@
       return;
     }
     reply.style.display = "block";
-    const weightQuestion = /(वजन|वज़न|wajan|weight|fat\\s*loss|मोटापा|वजन कम)/i.test(question);
-    const fatigueQuestion = /(थकान|कमजोरी|कमज़ोरी|fatigue|tired|thakan|kamzori)/i.test(question);
-    if (weightQuestion) {
-      const p = catalogue.find(item => item[0] === "SR Fat Loss Powder");
-      reply.textContent = "नमस्ते। वजन प्रबंधन के बारे में पूछने के लिए धन्यवाद। हमारे उपलब्ध seller catalogue में SR Fat Loss Powder का विवरण है: Pack " + p[1] + ", MRP ₹" + p[2].toLocaleString("en-IN") + ", DP ₹" + p[3].toLocaleString("en-IN") + ". Catalogue में इसे weight-management और digestion से संबंधित product information बताया गया है। यह केवल catalogue की जानकारी है—इससे वजन घटने, किसी बीमारी के इलाज या परिणाम की गारंटी सिद्ध नहीं होती। आपकी उम्र, स्वास्थ्य, दवाओं और वजन के कारणों को देखे बिना इसे लेने की सलाह देना सुरक्षित नहीं है। कृपया डॉक्टर या registered dietitian से सलाह लें; संतुलित भोजन और नियमित शारीरिक गतिविधि पर ध्यान दें। किसी prescribed दवा को स्वयं बंद या बदलें नहीं।";
-    } else if (fatigueQuestion) {
-      reply.textContent = "नमस्ते। थकान या कमजोरी के कई कारण हो सकते हैं, जैसे नींद की कमी, तनाव, खानपान या कोई स्वास्थ्य समस्या। केवल इस जानकारी के आधार पर कारण बताना या कोई Safe Rich Ayurveda product/दवा सुझाना सुरक्षित नहीं होगा। यदि समस्या लगातार बनी रहती है, बढ़ रही है या रोजमर्रा के काम प्रभावित कर रही है, तो योग्य डॉक्टर से जाँच और सलाह लें। अचानक बहुत कमजोरी, सीने में दर्द, साँस लेने में परेशानी या बेहोशी हो तो तुरंत चिकित्सा सहायता लें। किसी prescribed दवा को स्वयं बंद या बदलें नहीं।";
+    const q = question.toLowerCase();
+    const productTopics = [
+      {i:4, keys:["fat loss","fatloss","weight loss","weight management","वजन कम","वजन घट","मोटापा","fat loss powder"]},
+      {i:0, keys:["knotout drop","knot out drop","knotout drops"]},
+      {i:12, keys:["knotout capsule","knot out capsule"]},
+      {i:1, keys:["multiberries","multi berries","मल्टीबेरीज"]},
+      {i:2, keys:["extra energy","extraenergy"]},
+      {i:3, keys:["gynatone","gy natone"]},
+      {i:5, keys:["sugercare","sugar care","sugarcare"]},
+      {i:6, keys:["livtone","liv tone"]},
+      {i:7, keys:["fightone","fight one"]},
+      {i:8, keys:["ladfit","lad fit"]},
+      {i:9, keys:["jointcare","joint care"]},
+      {i:10, keys:["gasotone","gas tone"]},
+      {i:11, keys:["pilescare","piles care"]},
+      {i:13, keys:["bodyboost","body boost"]}
+    ];
+    const matched = productTopics.find(topic => topic.keys.some(key => q.includes(key)));
+    const reply = host.querySelector("#sg-reply");
+    reply.style.display = "block";
+    if (matched) {
+      const p = catalogue[matched.i];
+      reply.textContent = "नमस्ते। आपके सवाल के अनुसार हमारे Safe Rich Ayurveda catalogue में " + p[0] + " उपलब्ध है।\\nपैक: " + p[1] + " | MRP: ₹" + p[2].toLocaleString("en-IN") + " | DP: ₹" + p[3].toLocaleString("en-IN") + ".\\nCatalogue में दी गई जानकारी: " + p[4] + "\\nCatalogue में बताए गए घटक: " + p[5] + "\\nहमारा सुझाव: पहले product की पूरी label/ingredients जानकारी पढ़ें और अपनी उम्र, स्वास्थ्य स्थिति, चल रही दवाओं तथा जरूरत के अनुसार qualified doctor या registered dietitian/health professional से सलाह लें। यह seller catalogue की जानकारी है, इलाज/रोग-मुक्ति या परिणाम की गारंटी नहीं। इसे prescribed treatment का विकल्प न मानें और dosage का अनुमान न लगाएँ।";
     } else {
-      reply.textContent = "नमस्ते। आपका सवाल मिल गया। इस सीमित जानकारी के आधार पर स्वास्थ्य समस्या का कारण बताना या कोई product/दवा सुझाना सुरक्षित नहीं है। कृपया अपना सवाल और लक्षणों की अवधि स्पष्ट करें तथा योग्य डॉक्टर/स्वास्थ्य विशेषज्ञ से सलाह लें। गंभीर या अचानक लक्षण हों तो तुरंत चिकित्सा सहायता लें। किसी prescribed दवा को स्वयं बंद या बदलें नहीं।";
+      const weightQuestion = /(वजन|वज़न|wajan|weight|fat\\s*loss|मोटापा)/i.test(question);
+      const fatigueQuestion = /(थकान|कमजोरी|कमज़ोरी|fatigue|tired|thakan|kamzori)/i.test(question);
+      if (weightQuestion) {
+        const p = catalogue[4];
+        reply.textContent = "नमस्ते। वजन प्रबंधन के बारे में पूछने के लिए धन्यवाद। हमारे catalogue में SR Fat Loss Powder का विवरण है: Pack " + p[1] + ", MRP ₹" + p[2].toLocaleString("en-IN") + ", DP ₹" + p[3].toLocaleString("en-IN") + ". " + p[4] + " " + p[5] + " यह seller catalogue की जानकारी है, वजन घटने या किसी बीमारी के इलाज की गारंटी नहीं। हमारा सुझाव है कि वजन प्रबंधन के लिए संतुलित भोजन, नियमित गतिविधि और पर्याप्त नींद पर ध्यान दें; product लेने से पहले doctor या registered dietitian से सलाह लें।";
+      } else if (fatigueQuestion) {
+        reply.textContent = "नमस्ते। थकान या कमजोरी के कई कारण हो सकते हैं, जैसे नींद की कमी, तनाव, खानपान या कोई स्वास्थ्य समस्या। केवल इस जानकारी के आधार पर कारण बताना या कोई product/दवा सुझाना सुरक्षित नहीं होगा। यदि समस्या लगातार बनी रहती है या रोजमर्रा के काम प्रभावित कर रही है, तो योग्य डॉक्टर से जाँच और सलाह लें। अचानक बहुत कमजोरी, सीने में दर्द, साँस लेने में परेशानी या बेहोशी हो तो तुरंत चिकित्सा सहायता लें।";
+      } else {
+        reply.textContent = "नमस्ते। आपका सवाल मिल गया। आप किसी Safe Rich product का नाम लिखें तो मैं catalogue के अनुसार उसका pack size, MRP, DP, उपलब्ध विवरण और ingredients बता सकता हूँ। स्वास्थ्य समस्या के आधार पर किसी product को इलाज बताना या बिना जाँच के लेने की सलाह देना सुरक्षित नहीं है। गंभीर या अचानक लक्षण हों तो तुरंत चिकित्सा सहायता लें।";
+      }
     }
   });
   syncHelpFields();
