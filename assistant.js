@@ -1,19 +1,19 @@
 (() => {
   const catalogue = [
-    ["SR Knotout Drop","15 ML",999,845],
-    ["SR Multiberries Juice","500 ML",1599,1240],
-    ["SR Extra Energy","30 CAP",2180,1825],
-    ["SR Gynatone Syrup","500 ML",1580,1225],
-    ["SR Fat Loss Powder","250 G",1420,1279],
-    ["SR Sugercare Powder","250 G",1899,1709],
-    ["SR Livtone Syrup","500 ML",1290,1000],
-    ["SR Fightone Juice","500 ML",1699,1318],
-    ["SR Ladfit Syrup","500 ML",1350,1047],
-    ["SR Jointcare Oil & Ras","72 ML / 500 ML",899,760],
-    ["SR Gasotone Juice","500 ML",1650,1278],
-    ["SR Pilescare Powder","50 G",1199,1080],
-    ["SR Knotout Capsule","30 CAP",1080,913],
-    ["SR Bodyboost Juice","500 ML",1350,1047]
+    ["SR Knotout Drop","15 ML",999,845,"Catalogue description: heart health and cholesterol-related wellness support.","Catalogue ingredients include सफेद चंदन, खस, मुलैठी, कुटकी, देवदारु, Curcumin, मजीठ और अश्वगंधा आदि।"],
+    ["SR Multiberries Juice","500 ML",1599,1240,"Catalogue description: herbal tonic for general wellness, energy and vitality support.","Catalogue ingredients include अर्जुन, त्रिफला, अश्वगंधा, Noni, Apple Extract, Grapes Extract, सोंठ, शतावरी, जटामांसी और ब्राह्मी आदि।"],
+    ["SR Extra Energy","30 CAP",2180,1825,"Catalogue description: strength, stamina, energy and vitality support.","इस product की स्पष्ट ingredient list उपलब्ध catalogue में नहीं मिली।"],
+    ["SR Gynatone Syrup","500 ML",1580,1225,"Catalogue description: women's health concerns से संबंधित product information.","Catalogue ingredients include दारुहल्दी, चिरायता, कुटकी, बच, लौंग, तेजपात और पिप्पली आदि।"],
+    ["SR Fat Loss Powder","250 G",1420,1279,"Catalogue description: weight-management और digestion से संबंधित product information.","Catalogue ingredients include आंवला, पीपल, बहेड़ा, हरड़, सौंफ, सोंठ, गिलोय और चव्य आदि।"],
+    ["SR Sugercare Powder","250 G",1899,1709,"Catalogue description: blood-sugar wellness से संबंधित product information; diabetes की दवा का विकल्प नहीं।","Catalogue ingredients include मेथी, गुड़मार, जामुन गुठली, आंवला, करेला, बेल पत्र और गिलोय आदि।"],
+    ["SR Livtone Syrup","500 ML",1290,1000,"Catalogue description: liver wellness support से संबंधित product information.","Catalogue ingredients include चिरायता, कुटकी, भृंगराज, भूआंवला, कसनी, पुनर्नवा, सौंफ और गिलोय आदि।"],
+    ["SR Fightone Juice","500 ML",1699,1318,"Catalogue description: weakness, fatigue, strength और vitality support से संबंधित product information.","Catalogue ingredients include शतावरी, सफेद मुसली, अश्वगंधा, Ginseng, कौंच, विदारीकंद, अंगूर और त्रिफला आदि।"],
+    ["SR Ladfit Syrup","500 ML",1350,1047,"Catalogue description: women's wellness और menstrual health से संबंधित product information.","Catalogue ingredients include शतावरी, जटामांसी, सफेद मुसली, ब्राह्मी, बच, जायफल, विदारा और अर्जुन आदि।"],
+    ["SR Jointcare Oil & Ras","72 ML / 500 ML",899,760,"Catalogue description: joint comfort, stiffness और body-care से संबंधित product information.","Catalogue ingredients में Nirgundi, Methi, Haldi और Boswellia आदि शामिल बताए गए हैं।"],
+    ["SR Gasotone Juice","500 ML",1650,1278,"Catalogue description: digestion, gas, bloating और acidity से संबंधित product information.","Catalogue ingredients include नींबू, अमलतास, अनारदाना, मुनक्का, केसर, दालचीनी, सोंठ, काली मिर्च और जीरा आदि।"],
+    ["SR Pilescare Powder","50 G",1199,1080,"Catalogue description: piles-related symptoms से संबंधित product information.","इस product की स्पष्ट ingredient list उपलब्ध catalogue में नहीं मिली।"],
+    ["SR Knotout Capsule","30 CAP",1080,913,"Catalogue description: heart health और cholesterol-related wellness support.","Catalogue ingredients include सफेद चंदन, खस, मुलैठी, कुटकी, देवदारु, Curcumin, मजीठ और अश्वगंधा आदि।"],
+    ["SR Bodyboost Juice","500 ML",1350,1047,"Catalogue description: general wellness, weakness और fatigue support से संबंधित product information.","Catalogue ingredients include कालमेघ, गिलोय, कुटकी, सोंठ, पिप्पली, लाल चंदन और बड़ी इलायची आदि।"]
   ];
   const style = document.createElement("style");
   style.textContent = `
@@ -45,9 +45,16 @@
         <option value="Health concern">स्वास्थ्य संबंधी सवाल है</option>
       </select>
       <div id="sg-health" class="sg-bubble" style="display:none;margin-top:12px">स्वास्थ्य संबंधी समस्या का निदान या इलाज बताना इस assistant का काम नहीं है। किसी product को दवा या इलाज का विकल्प न मानें। कृपया योग्य डॉक्टर/स्वास्थ्य विशेषज्ञ से सलाह लें। गंभीर या अचानक लक्षण हों तो तुरंत चिकित्सा सहायता लें।</div>
-      <label class="sg-label" for="sg-product">जिस product के बारे में जानना चाहते हैं</label>
-      <select id="sg-product"><option value="">Product चुनें</option>${catalogue.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("")}</select>
-      <div id="sg-detail" class="sg-bubble" style="display:none;margin-top:12px"></div>
+      <div id="sg-question-wrap" style="display:none">
+        <label class="sg-label" for="sg-question">अपना सवाल या समस्या लिखें</label>
+        <textarea id="sg-question" maxlength="1200" rows="4" placeholder="उदाहरण: मुझे अक्सर थकान रहती है। मुझे क्या सावधानी रखनी चाहिए?"></textarea>
+        <p class="sg-note">कृपया निजी medical reports या अत्यधिक संवेदनशील जानकारी यहाँ न लिखें।</p>
+      </div>
+      <div id="sg-product-wrap">
+        <label class="sg-label" for="sg-product">जिस product के बारे में जानना चाहते हैं</label>
+        <select id="sg-product"><option value="">Product चुनें</option>${catalogue.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("")}</select>
+        <div id="sg-detail" class="sg-bubble" style="display:none;margin-top:12px"></div>
+      </div>
       <div class="sg-grid">
         <div><label class="sg-label" for="sg-name">आपका नाम</label><input id="sg-name" maxlength="120" autocomplete="name" placeholder="पूरा नाम"></div>
         <div><label class="sg-label" for="sg-mobile">मोबाइल नंबर</label><input id="sg-mobile" maxlength="10" inputmode="numeric" autocomplete="tel-national" placeholder="10 अंकों का नंबर"></div>
@@ -65,13 +72,21 @@
   const product = host.querySelector("#sg-product");
   const detail = host.querySelector("#sg-detail");
   help.addEventListener("change", () => {
-    host.querySelector("#sg-health").style.display = help.value === "Health concern" ? "block" : "none";
+    const health = help.value === "Health concern";
+    const needsProduct = help.value === "Product information" || help.value === "Order assistance";
+    host.querySelector("#sg-health").style.display = health ? "block" : "none";
+    host.querySelector("#sg-question-wrap").style.display = health ? "block" : "none";
+    host.querySelector("#sg-product-wrap").style.display = needsProduct ? "block" : "none";
+    if (!needsProduct) {
+      product.value = "";
+      detail.style.display = "none";
+    }
   });
   product.addEventListener("change", () => {
     const p = catalogue[Number(product.value)];
     if (!p) { detail.style.display = "none"; return; }
     detail.style.display = "block";
-    detail.textContent = p[0] + " — Pack: " + p[1] + " | Catalogue MRP: ₹" + p[2].toLocaleString("en-IN") + " | Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + ". ये catalogue में दी गई कीमतें हैं; order से पहले उपलब्धता और अंतिम कीमत टीम से confirm करें।";
+    detail.textContent = p[0] + " — Pack: " + p[1] + " | Catalogue MRP: ₹" + p[2].toLocaleString("en-IN") + " | Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + "\n\n" + p[4] + "\n" + p[5] + "\n\nमहत्वपूर्ण: ये विवरण केवल seller catalogue से लिए गए हैं, स्वतंत्र clinical evidence या इलाज/रोग-मुक्ति का दावा नहीं हैं। कोई dosage अनुमान से न लें; सेवन से पहले योग्य healthcare professional से सलाह लें। Diabetes, heart या अन्य prescribed treatment बंद न करें।";
   });
   host.querySelector("#sg-submit").addEventListener("click", async () => {
     const result = host.querySelector("#sg-result");
@@ -79,9 +94,11 @@
     const mobile = host.querySelector("#sg-mobile").value.trim();
     const city = host.querySelector("#sg-city").value.trim();
     const consent = host.querySelector("#sg-consent").checked;
+    const question = host.querySelector("#sg-question").value.trim();
+    const needsProduct = help.value === "Product information" || help.value === "Order assistance";
     const selected = catalogue[Number(product.value)];
-    if (!help.value || !selected || !name || !/^[6-9][0-9]{9}$/.test(mobile) || !city || !consent) {
-      result.textContent = "कृपया सहायता का प्रकार, product, सही नाम, 10 अंकों का मोबाइल, शहर और संपर्क की अनुमति भरें।";
+    if (!help.value || (needsProduct && !selected) || (help.value === "Health concern" && !question) || !name || !/^[6-9][0-9]{9}$/.test(mobile) || !city || !consent) {
+      result.textContent = "कृपया सहायता का प्रकार, जरूरी जानकारी, सही नाम, 10 अंकों का मोबाइल, शहर और संपर्क की अनुमति भरें।";
       result.className = "sg-note";
       return;
     }
@@ -90,7 +107,7 @@
       const response = await fetch("/api/sales/leads", {
         method: "POST",
         headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({name,mobile,city,product:selected[0],consent:true,source:"guided-assistant",interest:help.value})
+        body: JSON.stringify({name,mobile,city,product:selected ? selected[0] : (help.value === "Health concern" ? "Health concern enquiry" : "General assistance"),consent:true,source:"guided-assistant",interest:help.value,question})
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || "Enquiry नहीं भेजी जा सकी।");
