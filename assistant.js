@@ -155,9 +155,21 @@
     } else if (matched.length) {
       const p = catalogue[matched[0].i];
       const saving = Math.max(0, p[2] - p[3]);
-      const pitch = "🌿 Safe Rich Ayurveda में आपकी रुचि के लिए धन्यवाद!\n\nआपके सवाल से संबंधित product: " + p[0] + "\n\n📦 पैक: " + p[1] + "\n🏷️ MRP: ₹" + p[2].toLocaleString("en-IN") + "\n✨ Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + (saving > 0 ? "\n💚 MRP से बचत: ₹" + saving.toLocaleString("en-IN") : "") + "\n\n🌿 Catalogue में product की जानकारी: " + p[4] + "\n\nमुख्य उपलब्ध ingredients: " + p[5] + "\n\nहमारी कोशिश है कि आप खरीदने से पहले product की पूरी जानकारी समझें। यदि यह product आपकी रुचि का है, तो हमारी टीम से current stock, delivery और order की पुष्टि कर सकते हैं।\n\nक्या आप इस product का order करना चाहेंगे या पहले कोई सवाल पूछना चाहेंगे?\n\n📲 नीचे WhatsApp बटन दबाएँ—आपके चुने हुए product का नाम और catalogue price संदेश में पहले से जुड़ जाएगा।";
+      const orderIntent = /(order|ऑर्डर|खरीद|buy|purchase|मंगवा|मंगाना|लेना है)/i.test(question);
+      const pitch = "🌿 Safe Rich Ayurveda — आपके लिए product की पूरी जानकारी\n\n" +
+        "आपके सवाल से संबंधित product है: " + p[0] + "\n\n" +
+        "📦 Pack size: " + p[1] + "\n" +
+        "🏷️ MRP: ₹" + p[2].toLocaleString("en-IN") + "\n" +
+        "✨ आज की catalogue DP: ₹" + p[3].toLocaleString("en-IN") +
+        (saving > 0 ? "\n💚 MRP की तुलना में बचत: ₹" + saving.toLocaleString("en-IN") : "") +
+        "\n\n🌿 Catalogue में बताई गई जानकारी: " + p[4] +
+        "\n\n🧾 उपलब्ध ingredients: " + p[5] +
+        "\n\nहम चाहते हैं कि आप product की जानकारी समझकर ही फैसला लें। Current stock, delivery और final order details हमारी टीम से confirm की जा सकती हैं।" +
+        (orderIntent
+          ? "\n\n📲 आपने order में रुचि दिखाई है। नीचे WhatsApp बटन दबाकर product का नाम और catalogue price भेजें; हमारी टीम आगे की प्रक्रिया बताएगी।"
+          : "\n\nक्या आप इस product की availability और order प्रक्रिया जानना चाहेंगे, या पहले कोई सवाल पूछना चाहेंगे? नीचे WhatsApp बटन से सीधे हमारी टीम से बात कर सकते हैं।");
       reply.textContent = pitch + "\n\n" + disclaimer;
-      const waMessage = "Namaste Safe Rich Ayurveda, mujhe " + p[0] + " (Pack: " + p[1] + ", catalogue DP: Rs " + p[3] + ") ke baare mein aur current availability, delivery aur order ki jankari chahiye.";
+      const waMessage = "नमस्ते Safe Rich Ayurveda, मुझे " + p[0] + " (Pack: " + p[1] + ", Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + ") की current availability, delivery और order प्रक्रिया की जानकारी चाहिए। कृपया सहायता करें।";
       host.querySelector("#sg-contact-actions .sg-whatsapp").href = "https://wa.me/919956303252?text=" + encodeURIComponent(waMessage);
     } else {
       const suggestions = needTopics.filter(topic => topic.keys.some(key => q.includes(key))).map(topic => topic.i);
@@ -178,6 +190,45 @@
       }
     }
     reply.textContent += "\n\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
+  });
+  // Optional generative-AI layer: keep the existing catalogue assistant as a fallback.
+  const conversationHistory = [];
+  host.addEventListener("click", async (event) => {
+    const trigger = event.target.closest("#sg-draft-reply");
+    if (!trigger) return;
+    const question = host.querySelector("#sg-question").value.trim();
+    if (!question) return;
+    const reply = host.querySelector("#sg-reply");
+    const fallbackText = reply.textContent;
+    const selected = product.value !== "" ? catalogue[Number(product.value)] : null;
+    const message = selected ? question + "\nSelected catalogue product: " + selected[0] : question;
+    trigger.disabled = true;
+    reply.textContent = "आपका सवाल Cloudflare AI तक भेजा जा रहा है…";
+    try {
+      const response = await fetch("/api/ai-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, history: conversationHistory.slice(-6) })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.success && typeof data.answer === "string") {
+        const cleanAnswer = data.answer
+          .replaceAll(String.fromCharCode(92) + "n", "\n")
+          .replace(/\*\*(.*?)\*\*/g, "$1")
+          .replace(/^\s*[-*]\s+/gm, "• ");
+        reply.textContent = cleanAnswer + "\n\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा.";
+        conversationHistory.push({ role: "user", content: message }, { role: "assistant", content: cleanAnswer });
+        if (conversationHistory.length > 12) conversationHistory.splice(0, conversationHistory.length - 12);
+      } else {
+        reply.textContent = fallbackText + "\\n\\n⚠️ वास्तविक AI अभी जवाब नहीं दे पाया (" + (data.error || ("HTTP " + response.status)) + ")। ऊपर दिया गया जवाब catalogue assistant का है। कृपया कुछ देर बाद दोबारा प्रयास करें।";
+        console.warn("Cloudflare AI chat endpoint returned", response.status);
+      }
+    } catch (error) {
+      reply.textContent = fallbackText + "\\n\\n⚠️ वास्तविक AI सेवा से कनेक्शन नहीं हो पाया। ऊपर दिया गया जवाब catalogue assistant का है।";
+      console.warn("AI assistant unavailable; using catalogue fallback.");
+    } finally {
+      trigger.disabled = false;
+    }
   });
   syncHelpFields();
   product.addEventListener("change", () => {
