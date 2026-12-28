@@ -23,7 +23,10 @@
         "binding": "DB",
         "database_id": "9523b9a0-f24e-46a5-8e9c-00de9963ce81"
       }
-    ]
+    ],
+    "ai": {
+      "binding": "AI"
+    }
   },
   "ai": {
     "binding": "AI"
