@@ -192,6 +192,7 @@
     reply.textContent += "\n\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
   });
   // Optional generative-AI layer: keep the existing catalogue assistant as a fallback.
+  const conversationHistory = [];
   host.addEventListener("click", async (event) => {
     const trigger = event.target.closest("#sg-draft-reply");
     if (!trigger) return;
@@ -207,7 +208,7 @@
       const response = await fetch("/api/ai-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message })
+        body: JSON.stringify({ message, history: conversationHistory.slice(-6) })
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success && typeof data.answer === "string") {
@@ -216,6 +217,8 @@
           .replace(/\\*\\*(.*?)\\*\\*/g, "$1")
           .replace(/^\\s*[-*]\\s+/gm, "• ");
         reply.textContent = cleanAnswer + "\\n\\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
+        conversationHistory.push({ role: "user", content: message }, { role: "assistant", content: cleanAnswer });
+        if (conversationHistory.length > 12) conversationHistory.splice(0, conversationHistory.length - 12);
       } else {
         reply.textContent = fallbackText + "\\n\\n⚠️ वास्तविक AI अभी जवाब नहीं दे पाया (" + (data.error || ("HTTP " + response.status)) + ")। ऊपर दिया गया जवाब catalogue assistant का है। कृपया कुछ देर बाद दोबारा प्रयास करें।";
         console.warn("Cloudflare AI chat endpoint returned", response.status);
