@@ -24,9 +24,12 @@ export async function handleAdmin(request,env){
   let b;try{b=await request.json()}catch{return json({success:false,error:"Invalid JSON"},400)}
   const id=Number(b.id),status=clean(b.status,20);
   if(!Number.isInteger(id)||id<1||!["approved","rejected"].includes(status))return json({success:false,error:"Invalid referral review"},400);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS referrals (code TEXT PRIMARY KEY,name TEXT NOT NULL,mobile TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_orders (id INTEGER PRIMARY KEY AUTOINCREMENT,referral_code TEXT NOT NULL,customer_mobile TEXT NOT NULL,product_total INTEGER NOT NULL,reward INTEGER NOT NULL DEFAULT 100,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
-  const result=await env.DB.prepare("UPDATE referral_orders SET status=? WHERE id=? AND status='pending'").bind(status,id).run();
-  if(!result.meta?.changes)return json({success:false,error:"यह referral पहले ही review हो चुका है या नहीं मिला।"},404);
+  const result=status==="approved"
+   ?await env.DB.prepare("UPDATE referral_orders SET status='approved' WHERE id=? AND status='pending' AND product_total>=2500 AND EXISTS (SELECT 1 FROM referrals r WHERE r.code=referral_orders.referral_code AND r.mobile<>referral_orders.customer_mobile)").bind(id).run()
+   :await env.DB.prepare("UPDATE referral_orders SET status='rejected' WHERE id=? AND status='pending'").bind(id).run();
+  if(!result.meta?.changes)return json({success:false,error:status==="approved"?"Referral पात्र नहीं है, ₹2,500 की शर्त पूरी नहीं है, या पहले ही review हो चुका है।":"यह referral पहले ही review हो चुका है या नहीं मिला।"},404);
   return json({success:true,status});
  }
  if(path==="/api/sales/admin/leads"&&request.method==="PATCH"){
