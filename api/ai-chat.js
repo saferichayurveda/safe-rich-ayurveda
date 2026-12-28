@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env }) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: env.OPENAI_MODEL || "gpt-6.3-astra",
+        model: env.OPENAI_MODEL || "gpt-6-luna",
         instructions: INSTRUCTIONS,
         input,
         max_output_tokens: 500,
