@@ -198,21 +198,26 @@
     const question = host.querySelector("#sg-question").value.trim();
     if (!question) return;
     const reply = host.querySelector("#sg-reply");
-    const selected = catalogue[Number(product.value)];
+    const fallbackText = reply.textContent;
+    const selected = product.value !== "" ? catalogue[Number(product.value)] : null;
     const message = selected ? question + "\\nSelected catalogue product: " + selected[0] : question;
     trigger.disabled = true;
+    reply.textContent = "आपका सवाल OpenAI AI तक भेजा जा रहा है…";
     try {
       const response = await fetch("/api/ai-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message })
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (response.ok && data.success && typeof data.answer === "string") {
         reply.textContent = data.answer + "\\n\\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
+      } else {
+        reply.textContent = fallbackText + "\\n\\n⚠️ वास्तविक AI अभी जवाब नहीं दे पाया (" + (data.error || ("HTTP " + response.status)) + ")। ऊपर दिया गया जवाब catalogue assistant का है। कृपया कुछ देर बाद दोबारा प्रयास करें।";
+        console.warn("OpenAI chat endpoint returned", response.status);
       }
-      // If AI is unavailable, retain the deterministic catalogue reply already shown above.
     } catch (error) {
+      reply.textContent = fallbackText + "\\n\\n⚠️ वास्तविक AI सेवा से कनेक्शन नहीं हो पाया। ऊपर दिया गया जवाब catalogue assistant का है।";
       console.warn("AI assistant unavailable; using catalogue fallback.");
     } finally {
       trigger.disabled = false;
