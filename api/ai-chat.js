@@ -39,12 +39,12 @@ function safetyOverride(message) {
 
 function orderEstimate(message) {
   const text = String(message || "").toLowerCase();
-  const quantityMatch = text.match(/(?:\\b(\\d{1,2})\\s*(?:bottles?|बोतल|pcs?|pieces?|पैक|packs?)\\b|\\b(two|दो)\\s*(?:bottles?|बोतल|packs?)\\b)/i);
+  const quantityMatch = text.match(/(?:\b(\d{1,2})\s*(?:bottles?|बोतल|pcs?|pieces?|पैक|packs?)\b|\b(two|दो)\s*(?:bottles?|बोतल|packs?)\b)/i);
   if (!quantityMatch) return null;
   const quantity = quantityMatch[1] ? Number(quantityMatch[1]) : 2;
   if (quantity < 1 || quantity > 20) return null;
   const product = CATALOGUE.find(item => {
-    const key = item[0].toLowerCase().replace(/^sr\\s*/, "");
+    const key = item[0].toLowerCase().replace(/^sr\s*/, "");
     return text.includes(key) || (key === "bodyboost juice" && /body ?boost/.test(text)) ||
       (key === "fightone juice" && /fight ?one/.test(text));
   });
