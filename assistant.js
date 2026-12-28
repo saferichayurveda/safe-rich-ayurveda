@@ -201,7 +201,7 @@
     const reply = host.querySelector("#sg-reply");
     const fallbackText = reply.textContent;
     const selected = product.value !== "" ? catalogue[Number(product.value)] : null;
-    const message = selected ? question + "\\nSelected catalogue product: " + selected[0] : question;
+    const message = selected ? question + "\nSelected catalogue product: " + selected[0] : question;
     trigger.disabled = true;
     reply.textContent = "आपका सवाल Cloudflare AI तक भेजा जा रहा है…";
     try {
@@ -213,10 +213,10 @@
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success && typeof data.answer === "string") {
         const cleanAnswer = data.answer
-          .replace(/\\\\n/g, "\\n")
-          .replace(/\\*\\*(.*?)\\*\\*/g, "$1")
-          .replace(/^\\s*[-*]\\s+/gm, "• ");
-        reply.textContent = cleanAnswer + "\\n\\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
+          .replaceAll(String.fromCharCode(92) + "n", "\n")
+          .replace(/\*\*(.*?)\*\*/g, "$1")
+          .replace(/^\s*[-*]\s+/gm, "• ");
+        reply.textContent = cleanAnswer + "\n\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा.";
         conversationHistory.push({ role: "user", content: message }, { role: "assistant", content: cleanAnswer });
         if (conversationHistory.length > 12) conversationHistory.splice(0, conversationHistory.length - 12);
       } else {
