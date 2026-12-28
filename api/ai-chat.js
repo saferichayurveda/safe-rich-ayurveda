@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env }) {
       if (new URL(origin).host !== new URL(request.url).host) return json({ success: false, error: "Origin not allowed" }, 403);
     } catch { return json({ success: false, error: "Invalid origin" }, 403); }
   }
-  if (!env.OPENAI_API_KEY) return json({ success: false, error: "AI service is not configured yet." }, 503);
+  if (!env.AI) return json({ success: false, error: "Cloudflare Workers AI binding is not configured for this Preview." }, 503);
 
   let body;
   try { body = await request.json(); } catch { return json({ success: false, error: "Invalid JSON body." }, 400); }
@@ -44,38 +44,27 @@ export async function onRequestPost({ request, env }) {
   const history = Array.isArray(body.history) ? body.history.slice(-6).filter(item =>
     item && ["user", "assistant"].includes(item.role) && typeof item.content === "string" && item.content.length <= 1200
   ) : [];
-  const input = [
+  const messages = [
+    { role: "system", content: INSTRUCTIONS },
     ...history.map(item => ({ role: item.role, content: item.content })),
     { role: "user", content: message }
   ];
 
   try {
-    const upstream = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: env.OPENAI_MODEL || "gpt-6-luna",
-        instructions: INSTRUCTIONS,
-        input,
-        max_output_tokens: 500,
-        store: false
-      })
+    const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
+      messages,
+      max_tokens: 500,
+      temperature: 0.35
     });
-    const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      console.error("OpenAI API request failed", upstream.status, data?.error?.code || "unknown_error");
-      return json({ success: false, error: upstream.status === 429 ? "AI service is busy or its usage limit has been reached. Please try again later." : "AI service could not answer right now. Please try again or contact our team." }, upstream.status === 429 ? 429 : 502);
+    const answer = (typeof result?.response === "string" ? result.response :
+      typeof result?.choices?.[0]?.message?.content === "string" ? result.choices[0].message.content : "").trim();
+    if (!answer) {
+      console.error("Workers AI returned an empty response");
+      return json({ success: false, error: "AI returned an empty response. Please try again." }, 502);
     }
-    const answer = (data.output || []).flatMap(item => item.type === "message" ? (item.content || []) : [])
-      .filter(item => item.type === "output_text" && typeof item.text === "string")
-      .map(item => item.text).join("\n").trim();
-    if (!answer) return json({ success: false, error: "AI returned an empty response. Please try again." }, 502);
-    return json({ success: true, answer });
+    return json({ success: true, answer, provider: "cloudflare-workers-ai", model: "@cf/zai-org/glm-4.7-flash" });
   } catch (error) {
-    console.error("AI chat network error", error?.name || "Error");
-    return json({ success: false, error: "AI service is temporarily unavailable. Please try again." }, 502);
+    console.error("Workers AI request failed", error?.message || "unknown_error");
+    return json({ success: false, error: "Cloudflare AI is temporarily busy or its free daily allowance has been reached. Please try again later." }, 503);
   }
 }
