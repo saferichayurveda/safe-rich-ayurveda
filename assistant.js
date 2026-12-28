@@ -36,9 +36,9 @@
   const host = document.createElement("section");
   host.id = "sra-guide";
   host.innerHTML = `
-    <div class="sg-head">🌿 Safe Rich Ayurveda — Guided Enquiry Assistant</div>
+    <div class="sg-head">🌿 Safe Rich Ayurveda — Product & Sales Assistant</div>
     <div class="sg-body">
-      <div class="sg-bubble">नमस्ते! अपनी जरूरत या product से जुड़ा सवाल नीचे लिखें। मैं Safe Rich के उपलब्ध catalogue के आधार पर product की जानकारी, कीमत और विकल्पों की तुलना समझाने में मदद करूँगा।</div>
+      <div class="sg-bubble">नमस्ते! 🌿 Safe Rich Ayurveda में आपका स्वागत है। अपनी जरूरत या product का नाम लिखें। मैं हमारे 14 उपलब्ध products की catalogue जानकारी, ingredients, pack size और कीमत सरल भाषा में समझाऊँगा। पसंद आने पर WhatsApp पर उपलब्धता और ऑर्डर की पुष्टि भी कर सकते हैं।</div>
       <label class="sg-label" for="sg-help">आपकी जरूरत</label>
       <select id="sg-help">
         <option value="">सहायता चुनें</option>
@@ -155,11 +155,22 @@
     } else if (matched.length) {
       const p = catalogue[matched[0].i];
       const saving = Math.max(0, p[2] - p[3]);
-      const isFatLoss = p[0] === "SR Fat Loss Powder";
-      const pitch = isFatLoss
-        ? "🌿 वजन प्रबंधन के लिए आपने SR Fat Loss Powder के बारे में पूछा है।\n\n**Product details**\n• Pack: " + p[1] + "\n• MRP: ₹" + p[2].toLocaleString("en-IN") + "\n• Catalogue price (DP): ₹" + p[3].toLocaleString("en-IN") + "\n• Catalogue ingredients: आंवला, पीपल, बहेड़ा, हरड़, सौंफ, सोंठ, गिलोय और चव्य।\n\nयह catalogue में weight-management और digestion से संबंधित product के रूप में दिया गया है। इससे वजन घटने का निश्चित परिणाम या समय बताना संभव नहीं है।\n\n**क्या आप pack/उपलब्धता की पुष्टि करके ऑर्डर की प्रक्रिया जानना चाहेंगे?** नीचे कॉल या WhatsApp बटन से हमारी टीम से बात करें।"
-        : "🌿 **आपके सवाल से संबंधित product**\n\n" + describe(p) + "\n\n**क्या आप इसकी उपलब्धता और ऑर्डर की प्रक्रिया जानना चाहेंगे?** नीचे कॉल या WhatsApp बटन से हमारी टीम से बात करें."
+      const orderIntent = /(order|ऑर्डर|खरीद|buy|purchase|मंगवा|मंगाना|लेना है)/i.test(question);
+      const pitch = "🌿 Safe Rich Ayurveda — आपके लिए product की पूरी जानकारी\n\n" +
+        "आपके सवाल से संबंधित product है: " + p[0] + "\n\n" +
+        "📦 Pack size: " + p[1] + "\n" +
+        "🏷️ MRP: ₹" + p[2].toLocaleString("en-IN") + "\n" +
+        "✨ आज की catalogue DP: ₹" + p[3].toLocaleString("en-IN") +
+        (saving > 0 ? "\n💚 MRP की तुलना में बचत: ₹" + saving.toLocaleString("en-IN") : "") +
+        "\n\n🌿 Catalogue में बताई गई जानकारी: " + p[4] +
+        "\n\n🧾 उपलब्ध ingredients: " + p[5] +
+        "\n\nहम चाहते हैं कि आप product की जानकारी समझकर ही फैसला लें। Current stock, delivery और final order details हमारी टीम से confirm की जा सकती हैं।" +
+        (orderIntent
+          ? "\n\n📲 आपने order में रुचि दिखाई है। नीचे WhatsApp बटन दबाकर product का नाम और catalogue price भेजें; हमारी टीम आगे की प्रक्रिया बताएगी।"
+          : "\n\nक्या आप इस product की availability और order प्रक्रिया जानना चाहेंगे, या पहले कोई सवाल पूछना चाहेंगे? नीचे WhatsApp बटन से सीधे हमारी टीम से बात कर सकते हैं।");
       reply.textContent = pitch + "\n\n" + disclaimer;
+      const waMessage = "नमस्ते Safe Rich Ayurveda, मुझे " + p[0] + " (Pack: " + p[1] + ", Catalogue DP: ₹" + p[3].toLocaleString("en-IN") + ") की current availability, delivery और order प्रक्रिया की जानकारी चाहिए। कृपया सहायता करें।";
+      host.querySelector("#sg-contact-actions .sg-whatsapp").href = "https://wa.me/919956303252?text=" + encodeURIComponent(waMessage);
     } else {
       const suggestions = needTopics.filter(topic => topic.keys.some(key => q.includes(key))).map(topic => topic.i);
       const unique = [...new Set(suggestions)];
@@ -170,15 +181,54 @@
         const bowelQuestion = /(शौच|पाखाना|मल त्याग|कब्ज|constipat|stool|motion|bowel|toilet|sauch|shauch|pet saaf|पेट साफ)/i.test(question);
         const fatigueQuestion = /(थकान|कमजोरी|कमज़ोरी|fatigue|tired|thakan|kamzori|weakness)/i.test(question);
         if (abdominalPainQuestion || bowelQuestion) {
-          reply.textContent = "आपने पेट दर्द और/या शौच साफ न होने की बात बताई है। इसके कई कारण हो सकते हैं; केवल इस संदेश से कारण पता नहीं लगाया जा सकता। पर्याप्त पानी पिएँ, भोजन में फल-सब्जियाँ और रेशेदार आहार धीरे-धीरे शामिल करें तथा हल्की नियमित गतिविधि रखें। यदि कब्ज लगातार बनी रहे, बार-बार पेट दर्द हो या समस्या बढ़े तो डॉक्टर से जाँच कराएँ। तेज/अचानक पेट दर्द, पेट बहुत फूलना, उल्टी, बुखार, मल में खून, या मल/गैस बिल्कुल न निकलना हो तो तुरंत चिकित्सा सहायता लें।\\n\\nSafe Rich catalogue में SR Gasotone Juice का विवरण digestion, gas, bloating और acidity से संबंधित है (Pack 500 ML | MRP ₹1,650 | DP ₹1,278)। यह विवरण केवल seller catalogue की जानकारी है—यह कब्ज या पेट दर्द का प्रमाणित इलाज नहीं है और आपके लिए उपयुक्त होने की पुष्टि नहीं करता। पेट दर्द/कब्ज के लिए इसे दवा के विकल्प के रूप में न लें। उपयोग से पहले योग्य डॉक्टर/registered dietitian से सलाह लें।\\n\\n" + disclaimer;
+          reply.textContent = "आपने पेट दर्द और/या शौच साफ न होने की बात बताई है। इसके कई कारण हो सकते हैं; केवल इस संदेश से कारण पता नहीं लगाया जा सकता। पर्याप्त पानी पिएँ, भोजन में फल-सब्जियाँ और रेशेदार आहार धीरे-धीरे शामिल करें तथा हल्की नियमित गतिविधि रखें। यदि कब्ज लगातार बनी रहे, बार-बार पेट दर्द हो या समस्या बढ़े तो डॉक्टर से जाँच कराएँ। तेज/अचानक पेट दर्द, पेट बहुत फूलना, उल्टी, बुखार, मल में खून, या मल/गैस बिल्कुल न निकलना हो तो तुरंत चिकित्सा सहायता लें।\n\nSafe Rich catalogue में SR Gasotone Juice का विवरण digestion, gas, bloating और acidity से संबंधित है (Pack 500 ML | MRP ₹1,650 | DP ₹1,278)। यह विवरण केवल seller catalogue की जानकारी है—यह कब्ज या पेट दर्द का प्रमाणित इलाज नहीं है और आपके लिए उपयुक्त होने की पुष्टि नहीं करता। पेट दर्द/कब्ज के लिए इसे दवा के विकल्प के रूप में न लें। उपयोग से पहले योग्य डॉक्टर/registered dietitian से सलाह लें।\n\n" + disclaimer;
         } else {
           reply.textContent = fatigueQuestion
-            ? "थकान या कमजोरी के कई कारण हो सकते हैं, जैसे नींद, तनाव, खानपान या कोई स्वास्थ्य समस्या। catalogue में SR Multiberries Juice, SR Fightone Juice और SR Bodyboost Juice के सामान्य wellness/energy संबंधी विवरण हैं, लेकिन इससे यह साबित नहीं होता कि वे आपकी थकान का इलाज करेंगे। लगातार या गंभीर समस्या में डॉक्टर से जाँच कराएँ।\\n\\n" + disclaimer
-            : "मैं Safe Rich के सभी 14 products के catalogue विवरण, pack size, MRP, DP और उपलब्ध ingredients बता सकता हूँ। कृपया product का नाम या अपनी जरूरत के बारे में थोड़ा स्पष्ट लिखें—जैसे वजन प्रबंधन, digestion, energy, joint care या product comparison। स्वास्थ्य समस्या के आधार पर किसी product को इलाज बताना सुरक्षित नहीं है।\\n\\n" + disclaimer;
+            ? "थकान या कमजोरी के कई कारण हो सकते हैं, जैसे नींद, तनाव, खानपान या कोई स्वास्थ्य समस्या। catalogue में SR Multiberries Juice, SR Fightone Juice और SR Bodyboost Juice के सामान्य wellness/energy संबंधी विवरण हैं, लेकिन इससे यह साबित नहीं होता कि वे आपकी थकान का इलाज करेंगे। लगातार या गंभीर समस्या में डॉक्टर से जाँच कराएँ।\n\n" + disclaimer
+            : "मैं Safe Rich के सभी 14 products के catalogue विवरण, pack size, MRP, DP और उपलब्ध ingredients बता सकता हूँ। कृपया product का नाम या अपनी जरूरत के बारे में थोड़ा स्पष्ट लिखें—जैसे वजन प्रबंधन, digestion, energy, joint care या product comparison। स्वास्थ्य समस्या के आधार पर किसी product को इलाज बताना सुरक्षित नहीं है।\n\n" + disclaimer;
         }
       }
     }
     reply.textContent += "\n\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
+  });
+  // Optional generative-AI layer: keep the existing catalogue assistant as a fallback.
+  const conversationHistory = [];
+  host.addEventListener("click", async (event) => {
+    const trigger = event.target.closest("#sg-draft-reply");
+    if (!trigger) return;
+    const question = host.querySelector("#sg-question").value.trim();
+    if (!question) return;
+    const reply = host.querySelector("#sg-reply");
+    const fallbackText = reply.textContent;
+    const selected = product.value !== "" ? catalogue[Number(product.value)] : null;
+    const message = selected ? question + "\nSelected catalogue product: " + selected[0] : question;
+    trigger.disabled = true;
+    reply.textContent = "आपका सवाल Cloudflare AI तक भेजा जा रहा है…";
+    try {
+      const response = await fetch("/api/ai-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, history: conversationHistory.slice(-6) })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.success && typeof data.answer === "string") {
+        const cleanAnswer = data.answer
+          .replaceAll(String.fromCharCode(92) + "n", "\n")
+          .replace(/\*\*(.*?)\*\*/g, "$1")
+          .replace(/^\s*[-*]\s+/gm, "• ");
+        reply.textContent = cleanAnswer + "\n\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा.";
+        conversationHistory.push({ role: "user", content: message }, { role: "assistant", content: cleanAnswer });
+        if (conversationHistory.length > 12) conversationHistory.splice(0, conversationHistory.length - 12);
+      } else {
+        reply.textContent = fallbackText + "\\n\\n⚠️ वास्तविक AI अभी जवाब नहीं दे पाया (" + (data.error || ("HTTP " + response.status)) + ")। ऊपर दिया गया जवाब catalogue assistant का है। कृपया कुछ देर बाद दोबारा प्रयास करें।";
+        console.warn("Cloudflare AI chat endpoint returned", response.status);
+      }
+    } catch (error) {
+      reply.textContent = fallbackText + "\\n\\n⚠️ वास्तविक AI सेवा से कनेक्शन नहीं हो पाया। ऊपर दिया गया जवाब catalogue assistant का है।";
+      console.warn("AI assistant unavailable; using catalogue fallback.");
+    } finally {
+      trigger.disabled = false;
+    }
   });
   syncHelpFields();
   product.addEventListener("change", () => {
