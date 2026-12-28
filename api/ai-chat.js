@@ -53,14 +53,26 @@ export async function onRequestPost({ request, env }) {
   try {
     const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
       messages,
-      max_tokens: 500,
-      temperature: 0.35
+      max_completion_tokens: 500,
+      temperature: 0.35,
+      stream: false
     });
-    const answer = (typeof result?.response === "string" ? result.response :
-      typeof result?.choices?.[0]?.message?.content === "string" ? result.choices[0].message.content : "").trim();
+    const firstChoice = result?.choices?.[0];
+    const rawContent = firstChoice?.message?.content ?? firstChoice?.text ??
+      result?.response ?? result?.output_text ?? result?.content ??
+      result?.result?.response ?? result?.result?.choices?.[0]?.message?.content;
+    const answer = (typeof rawContent === "string" ? rawContent :
+      Array.isArray(rawContent) ? rawContent.map(part => typeof part === "string" ? part : (part?.text || part?.content || "")).join("\\n") :
+      rawContent && typeof rawContent === "object" ? (rawContent.text || rawContent.content || "") : "").trim();
     if (!answer) {
-      console.error("Workers AI returned an empty response");
-      return json({ success: false, error: "AI returned an empty response. Please try again." }, 502);
+      console.error("Workers AI returned no text", JSON.stringify({
+        topLevelKeys: result && typeof result === "object" ? Object.keys(result) : [],
+        choiceKeys: firstChoice && typeof firstChoice === "object" ? Object.keys(firstChoice) : [],
+        messageKeys: firstChoice?.message && typeof firstChoice.message === "object" ? Object.keys(firstChoice.message) : [],
+        finishReason: firstChoice?.finish_reason || null,
+        usage: result?.usage || null
+      }));
+      return json({ success: false, error: "Cloudflare AI responded, but no text was returned. Please try once more." }, 502);
     }
     return json({ success: true, answer, provider: "cloudflare-workers-ai", model: "@cf/zai-org/glm-4.7-flash" });
   } catch (error) {
