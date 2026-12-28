@@ -202,7 +202,7 @@
     const selected = product.value !== "" ? catalogue[Number(product.value)] : null;
     const message = selected ? question + "\\nSelected catalogue product: " + selected[0] : question;
     trigger.disabled = true;
-    reply.textContent = "आपका सवाल OpenAI AI तक भेजा जा रहा है…";
+    reply.textContent = "आपका सवाल Cloudflare AI तक भेजा जा रहा है…";
     try {
       const response = await fetch("/api/ai-chat", {
         method: "POST",
@@ -211,10 +211,14 @@
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success && typeof data.answer === "string") {
-        reply.textContent = data.answer + "\\n\\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
+        const cleanAnswer = data.answer
+          .replace(/\\\\n/g, "\\n")
+          .replace(/\\*\\*(.*?)\\*\\*/g, "$1")
+          .replace(/^\\s*[-*]\\s+/gm, "• ");
+        reply.textContent = cleanAnswer + "\\n\\n📞 अधिक जानकारी: 9956303252 | ऑर्डर ग्राहक की स्पष्ट पुष्टि के बाद ही आगे बढ़ेगा।";
       } else {
         reply.textContent = fallbackText + "\\n\\n⚠️ वास्तविक AI अभी जवाब नहीं दे पाया (" + (data.error || ("HTTP " + response.status)) + ")। ऊपर दिया गया जवाब catalogue assistant का है। कृपया कुछ देर बाद दोबारा प्रयास करें।";
-        console.warn("OpenAI chat endpoint returned", response.status);
+        console.warn("Cloudflare AI chat endpoint returned", response.status);
       }
     } catch (error) {
       reply.textContent = fallbackText + "\\n\\n⚠️ वास्तविक AI सेवा से कनेक्शन नहीं हो पाया। ऊपर दिया गया जवाब catalogue assistant का है।";
