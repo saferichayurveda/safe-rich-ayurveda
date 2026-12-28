@@ -53,14 +53,18 @@ export async function onRequestPost({ request, env }) {
   try {
     const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
       messages,
-      max_completion_tokens: 500,
+      max_completion_tokens: 900,
       temperature: 0.35,
-      stream: false
+      stream: false,
+      chat_template_kwargs: { enable_thinking: false }
     });
-    const firstChoice = result?.choices?.[0];
+    const payload = result?.response ?? result?.result ?? result;
+    const firstChoice = payload?.choices?.[0] ?? result?.choices?.[0];
     const rawContent = firstChoice?.message?.content ?? firstChoice?.text ??
-      result?.response ?? result?.output_text ?? result?.content ??
-      result?.result?.response ?? result?.result?.choices?.[0]?.message?.content;
+      payload?.response ?? payload?.output_text ?? payload?.content ??
+      result?.response?.choices?.[0]?.message?.content ??
+      result?.result?.response?.choices?.[0]?.message?.content ??
+      result?.output_text ?? result?.content;
     const answer = (typeof rawContent === "string" ? rawContent :
       Array.isArray(rawContent) ? rawContent.map(part => typeof part === "string" ? part : (part?.text || part?.content || "")).join("\\n") :
       rawContent && typeof rawContent === "object" ? (rawContent.text || rawContent.content || "") : "").trim();
